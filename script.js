@@ -1,0 +1,437 @@
+/* AC Consulting */
+
+/* ===== Dati da cambiare ===== */
+const CONFIG = {
+  studio: {
+    name: 'AC Consulting, Ing. Antonello Casaretti',
+    address: 'Via Salvator Rosa 10, 82100 Benevento',
+    // Centro della via (il civico 10 non è nella mappa libera).
+    // Per il punto preciso: Google Maps, tasto destro sul portone, copia i numeri.
+    lat: 41.1272826,
+    lng: 14.7903715,
+  },
+  // Chiave gratis di OpenRouteService. Vuota = server di prova OSRM (solo per le anteprime).
+  orsKey: '',
+  // Stile della mappa: 'colori', 'chiara', 'topo', 'grigia'
+  mapStyle: 'colori',
+  // Tasti per provare gli stili: true solo in anteprima, false nel sito finito
+  showStylePicker: false,
+  phone: '+390000000000',
+  whatsapp: '390000000000',
+  email: 'studio@esempio.it',
+};
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== Scroll morbido ===== */
+let lenis = null;
+if (!reduce && window.Lenis) {
+  lenis = new Lenis({ lerp: 0.09, anchors: { offset: -75 } });
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}
+
+/* ===== Barra: trasparente sulla foto, bianca appena si scende ===== */
+(function () {
+  const nav = document.getElementById('nav');
+  const hero = document.querySelector('.hero');
+  const set = () => nav.classList.toggle('piena', scrollY > hero.offsetHeight - nav.offsetHeight - 8);
+  addEventListener('scroll', set, { passive: true });
+  addEventListener('resize', set);
+  set();
+})();
+
+/* ===== Servizi: la voce scelta cambia foto e accende lo strato ===== */
+(function () {
+  const voci = [...document.querySelectorAll('.voce')];
+  const foto = document.getElementById('servizi-foto');
+  const GAL = { strutture: 'lavoro-1', bonifiche: 'bonifiche', indagini: 'indagini', fondazioni: 'fondazioni' };
+  function scegli(s) {
+    voci.forEach((v) => v.setAttribute('aria-pressed', v.dataset.s === s));
+    foto.querySelectorAll('img').forEach((i) => i.classList.toggle('on', i.dataset.s === s));
+    document.querySelectorAll('.colonna [data-b]').forEach((g) => g.classList.toggle('on', g.dataset.b === s));
+    foto.dataset.galleria = GAL[s];
+  }
+  voci.forEach((v) => {
+    v.addEventListener('click', () => scegli(v.dataset.s));
+    v.addEventListener('focus', () => scegli(v.dataset.s));
+    v.addEventListener('mouseenter', () => scegli(v.dataset.s));
+  });
+  scegli('strutture');
+})();
+
+/* ===== Gallerie =====
+   Una riga per galleria. "foto" = [larghezza, altezza] di ogni immagine, in ordine.
+   "vere" = descrizioni delle prime foto che sono vere: su quelle non compare "Foto di esempio".
+   I file si chiamano <nome>-1.webp, <nome>-2.webp… più la miniatura <nome>-1-mini.webp */
+const GALLERY_DIR = 'img/esempio/gallerie/';
+const GALLERIES = {
+  'bonifiche': { titolo: 'Bonifiche', descrizione: 'Scavo e movimento terra', foto: [[1600, 1067], [1600, 1067], [1600, 900], [800, 1200], [1600, 1067]] },
+  'indagini': { titolo: 'Indagini geologiche', descrizione: 'Trivella e strati di terreno', foto: [[860, 1200], [1600, 1067], [1600, 1065], [960, 1200], [1600, 1067]] },
+  'fondazioni': { titolo: 'Fondazioni', descrizione: 'Armature e getti di fondazione', foto: [[1600, 982], [1598, 1200], [1600, 1063], [1600, 1200], [802, 1200]] },
+  'lavoro-1': { titolo: 'Nome del lavoro 1', descrizione: 'Cantiere in cemento armato', foto: [[1600, 1200], [1600, 1067], [1600, 1067], [1600, 1067], [800, 1200]] },
+  'lavoro-2': { titolo: 'Nome del lavoro 2', descrizione: 'Facciata con ponteggi', foto: [[1600, 1067], [1600, 1075], [800, 1200], [1600, 1200], [800, 1200]] },
+  'lavoro-3': { titolo: 'Nome del lavoro 3', descrizione: 'Ponte ad arco', foto: [[1200, 1200], [1600, 1065], [800, 1200], [1600, 1067], [1600, 1067]] },
+  'lavoro-4': { titolo: 'Nome del lavoro 4', descrizione: 'Casa in ristrutturazione', foto: [[1600, 1200], [1600, 1067], [778, 1200], [800, 1200], [1600, 1067]] },
+};
+
+(function galleries() {
+  const box = document.getElementById('galleria');
+  if (!box || !box.showModal) return;
+  const track = box.querySelector('.g-track');
+  const minis = box.querySelector('.g-minis');
+  const title = box.querySelector('.g-title');
+  const count = box.querySelector('.g-count');
+  const prev = box.querySelector('.g-prev');
+  const next = box.querySelector('.g-next');
+  const esempio = box.querySelector('.g-esempio');
+  let total = 0, at = 0, opener = null, vere = [];
+
+  function mark(i) {
+    at = i;
+    esempio.style.visibility = i < vere.length ? 'hidden' : '';
+    count.textContent = (i + 1) + ' di ' + total;
+    [...minis.children].forEach((b, n) => b.setAttribute('aria-current', n === i));
+    prev.disabled = i === 0;
+    next.disabled = i === total - 1;
+    const m = minis.children[i];
+    minis.scrollTo({ left: m.offsetLeft - (minis.clientWidth - m.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function show(i, instant) {
+    i = Math.max(0, Math.min(total - 1, i));
+    track.scrollTo({ left: i * track.clientWidth, behavior: instant || reduce ? 'auto' : 'smooth' });
+  }
+  track.addEventListener('scroll', () => {
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    if (i !== at && i >= 0 && i < total) mark(i);
+  }, { passive: true });
+
+  function open(key, from) {
+    const g = GALLERIES[key];
+    if (!g || box.open) return;
+    total = g.foto.length;
+    vere = g.vere || [];
+    opener = from;
+    title.textContent = g.titolo;
+    const src = (n, mini) => GALLERY_DIR + key + '-' + (n + 1) + (mini ? '-mini' : '') + '.webp';
+    track.innerHTML = g.foto.map(([w, h], n) =>
+      '<div class="g-slide"><img src="' + src(n) + '" width="' + w + '" height="' + h + '" alt="' + (vere[n] || g.descrizione + ', foto ' + (n + 1) + ' di ' + total) + '" decoding="async"' + (n > 1 ? ' loading="lazy"' : '') + '></div>').join('');
+    minis.innerHTML = g.foto.map((_, n) =>
+      '<button type="button" aria-label="Foto ' + (n + 1) + '"><img src="' + src(n, true) + '" width="96" height="72" alt=""></button>').join('');
+    if (lenis) lenis.stop();
+    box.showModal();
+    show(0, true);
+    mark(0);
+    // Il tasto "indietro" del telefono chiude la galleria invece di uscire dal sito
+    history.pushState({ galleria: true }, '');
+    // Si apre partendo dalla foto cliccata
+    if (!reduce && from) {
+      const r = from.getBoundingClientRect();
+      const inset = [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].map((v) => Math.max(0, v) + 'px').join(' ');
+      box.animate([{ clipPath: 'inset(' + inset + ' round 6px)' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    }
+  }
+  function shut() {
+    if (!box.open) return;
+    const end = () => {
+      box.close();
+      track.innerHTML = minis.innerHTML = '';
+      if (lenis) lenis.start();
+      if (opener) opener.focus({ preventScroll: true });
+    };
+    if (reduce) { end(); return; }
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' }).onfinish = end;
+  }
+  const back = () => { if (history.state && history.state.galleria) history.back(); else shut(); };
+
+  addEventListener('popstate', shut);
+  box.addEventListener('cancel', (e) => { e.preventDefault(); back(); });
+  box.querySelector('.g-close').addEventListener('click', back);
+  prev.addEventListener('click', () => show(at - 1));
+  next.addEventListener('click', () => show(at + 1));
+  minis.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) show([...minis.children].indexOf(b));
+  });
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+  });
+  addEventListener('resize', () => { if (box.open) show(at, true); });
+
+  document.querySelectorAll('[data-galleria]').forEach((b) => {
+    const n = GALLERIES[b.dataset.galleria].foto.length;
+    b.querySelectorAll('[data-conta]').forEach((s) => { s.textContent = n + ' foto'; });
+    b.addEventListener('click', () => open(b.dataset.galleria, b));
+  });
+})();
+
+/* ===== Contatti ===== */
+document.querySelectorAll('.contact[data-kind]').forEach((a) => {
+  const k = a.dataset.kind;
+  if (k === 'wa') { a.href = 'https://wa.me/' + CONFIG.whatsapp; a.target = '_blank'; a.rel = 'noopener'; }
+  if (k === 'tel') a.href = 'tel:' + CONFIG.phone;
+  if (k === 'mail') a.href = 'mailto:' + CONFIG.email;
+});
+
+/* ===== Mappa e percorso ===== */
+const S = CONFIG.studio;
+document.getElementById('studio-address').textContent = S.address.replace(', ', ',\n');
+
+const $ = (id) => document.getElementById(id);
+const form = $('route-form');
+const input = $('origin');
+const msg = $('route-msg');
+const result = $('route-result');
+const geoBtn = $('use-position');
+const calcBtn = form.querySelector('button[type="submit"]');
+
+let map = null;
+let tiles = null;
+let youMarker = null;
+
+/* Stili della mappa (in anteprima si cambiano con i tasti sulla mappa) */
+const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const STYLES = {
+  colori: { label: 'Colori pieni', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM, max: 19 },
+  chiara: { label: 'Chiara colorata', url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attr: OSM + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', max: 20 },
+  topo: { label: 'Topografica', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attr: OSM + ', <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)', max: 17 },
+  grigia: { label: 'Grigia', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM, max: 19, grey: true },
+};
+
+function setStyle(key) {
+  const st = STYLES[key] || STYLES.colori;
+  if (tiles) tiles.remove();
+  tiles = L.tileLayer(st.url, { maxZoom: st.max, attribution: st.attr, subdomains: 'abc' }).addTo(map);
+  if (map.getZoom() > st.max) map.setZoom(st.max);
+  document.getElementById('map').classList.toggle('is-grey', !!st.grey);
+  document.querySelectorAll('.map-styles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.style === key));
+}
+
+function buildStylePicker() {
+  if (!CONFIG.showStylePicker) return;
+  const box = document.createElement('div');
+  box.className = 'map-styles';
+  Object.entries(STYLES).forEach(([key, st]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.style = key;
+    b.textContent = st.label;
+    b.setAttribute('aria-pressed', key === CONFIG.mapStyle);
+    b.addEventListener('click', () => setStyle(key));
+    box.appendChild(b);
+  });
+  L.DomEvent.disableClickPropagation(box);
+  L.DomEvent.disableScrollPropagation(box);
+  document.querySelector('.map-wrap').appendChild(box);
+}
+let routeLayers = [];
+
+function say(text, isError) {
+  msg.textContent = text || '';
+  msg.classList.toggle('error', !!isError);
+}
+
+function busy(on) {
+  calcBtn.disabled = on;
+  geoBtn.disabled = on;
+}
+
+function initMap() {
+  if (map) return map;
+  map = L.map('map', {
+    center: [S.lat, S.lng],
+    zoom: 15,
+    // Rotella: zoom morbido, a piccoli passi
+    scrollWheelZoom: false, // la accende armWheel() qui sotto
+    wheelPxPerZoomLevel: 90,
+    zoomSnap: 0.25,
+    zoomDelta: 0.5,
+    dragging: !L.Browser.mobile,
+    tap: false,
+  });
+  setStyle(CONFIG.mapStyle);
+  // Il riquadro grigio sparisce piano quando la mappa è pronta
+  tiles.once('load', () => $('map-gate').classList.add('off'));
+  buildStylePicker();
+  armWheel();
+  if ('ResizeObserver' in window) new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+
+  const studioIcon = L.divIcon({ className: '', html: '<div class="pin-studio"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+  L.marker([S.lat, S.lng], { icon: studioIcon, title: S.name, keyboard: false })
+    .addTo(map)
+    .bindPopup('<strong>' + S.name + '</strong><br>' + S.address);
+  return map;
+}
+
+/* La rotella fa zoom solo se muovi il mouse sulla mappa a pagina ferma:
+   così la mappa che passa sotto il cursore non blocca lo scroll. */
+function armWheel() {
+  const box = document.querySelector('.map-wrap');
+  let last = 0;
+  const off = () => { map.scrollWheelZoom.disable(); box.removeAttribute('data-lenis-prevent'); };
+  addEventListener('scroll', () => { last = performance.now(); off(); }, { passive: true });
+  box.addEventListener('mousemove', () => {
+    if (performance.now() - last < 250) return;
+    map.scrollWheelZoom.enable();
+    box.setAttribute('data-lenis-prevent', '');
+  });
+  box.addEventListener('mouseleave', off);
+}
+
+// La mappa si prepara solo quando la pagina è ferma: caricarla durante la discesa la farebbe scattare
+(function () {
+  let timer = 0;
+  const near = () => document.querySelector('.map-wrap').getBoundingClientRect().top < innerHeight + 600;
+  const check = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!near()) return;
+      removeEventListener('scroll', check);
+      initMap();
+    }, 220);
+  };
+  addEventListener('scroll', check, { passive: true });
+  check();
+})();
+
+/* Cerca l'indirizzo (Nominatim di OpenStreetMap) */
+async function geocode(text) {
+  const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=it&accept-language=it&q=' + encodeURIComponent(text);
+  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!r.ok) throw new Error('geocode');
+  const list = await r.json();
+  if (!list.length) return null;
+  // "Avellino" è sia città sia provincia: si sceglie la città, non il centro della provincia
+  const wide = ['county', 'province', 'state', 'region', 'state_district', 'country'];
+  const best = list.find((p) => !wide.includes(p.addresstype)) || list[0];
+  return { lat: +best.lat, lng: +best.lon };
+}
+
+/* Calcola il percorso in auto */
+async function getRoute(from) {
+  if (CONFIG.orsKey) {
+    const r = await fetch('https://api.openrouteservice.org/v2/directions/driving-car/geojson', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: CONFIG.orsKey },
+      body: JSON.stringify({ coordinates: [[from.lng, from.lat], [S.lng, S.lat]] }),
+    });
+    if (!r.ok) throw new Error('route');
+    const f = (await r.json()).features[0];
+    return {
+      coords: f.geometry.coordinates.map((c) => [c[1], c[0]]),
+      seconds: f.properties.summary.duration,
+      meters: f.properties.summary.distance,
+    };
+  }
+  const url = 'https://router.project-osrm.org/route/v1/driving/' + from.lng + ',' + from.lat + ';' + S.lng + ',' + S.lat + '?overview=full&geometries=geojson';
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('route');
+  const data = await r.json();
+  if (!data.routes || !data.routes.length) throw new Error('route');
+  const rt = data.routes[0];
+  return { coords: rt.geometry.coordinates.map((c) => [c[1], c[0]]), seconds: rt.duration, meters: rt.distance };
+}
+
+function fmtTime(s) {
+  const m = Math.max(1, Math.round(s / 60));
+  if (m < 60) return m + ' min';
+  return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min';
+}
+function fmtDist(m) {
+  if (m < 1000) return Math.round(m / 10) * 10 + ' m';
+  return (m / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' km';
+}
+
+function drawRoute(from, route) {
+  routeLayers.forEach((l) => l.remove());
+  routeLayers = [];
+  if (youMarker) youMarker.remove();
+
+  const svg = L.svg();
+  const casing = L.polyline(route.coords, { color: '#fff', weight: 9, opacity: 0.9, renderer: svg, interactive: false }).addTo(map);
+  const line = L.polyline(route.coords, { color: '#29265F', weight: 5, renderer: svg, className: 'route-line', interactive: false }).addTo(map);
+  routeLayers.push(casing, line);
+
+  const youIcon = L.divIcon({ className: '', html: '<div class="pin-you"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+  youMarker = L.marker([from.lat, from.lng], { icon: youIcon, keyboard: false }).addTo(map).bindPopup('Tu sei qui');
+
+  map.fitBounds(line.getBounds(), { paddingTopLeft: [48, 48], paddingBottomRight: [48, 130] });
+
+  // La linea si disegna dal punto di partenza allo studio
+  if (!reduce) {
+    map.once('moveend', () => {
+      [casing, line].forEach((l) => {
+        const p = l.getElement();
+        if (!p || !p.getTotalLength) return;
+        const len = p.getTotalLength();
+        p.style.strokeDasharray = len;
+        p.style.strokeDashoffset = len;
+        p.getBoundingClientRect();
+        p.classList.add('drawing');
+        p.style.strokeDashoffset = 0;
+        p.addEventListener('transitionend', () => {
+          p.classList.remove('drawing');
+          p.style.strokeDasharray = '';
+          p.style.strokeDashoffset = '';
+        }, { once: true });
+      });
+    });
+  }
+}
+
+async function routeFrom(from) {
+  initMap();
+  say('Calcolo il percorso…');
+  try {
+    const route = await getRoute(from);
+    drawRoute(from, route);
+    $('route-time').textContent = fmtTime(route.seconds);
+    $('route-dist').textContent = fmtDist(route.meters) + ' in auto';
+    $('route-nav').href = 'https://www.google.com/maps/dir/?api=1&origin=' + from.lat + ',' + from.lng + '&destination=' + S.lat + ',' + S.lng + '&travelmode=driving';
+    result.hidden = false;
+    say('');
+    if (innerWidth < 900) {
+      const target = document.querySelector('.map-wrap');
+      if (lenis) lenis.scrollTo(target, { offset: -80 }); else target.scrollIntoView();
+    }
+  } catch (e) {
+    say('Non riesco a calcolare il percorso. Riprova tra poco.', true);
+  }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (text.length < 3) { say('Scrivi un indirizzo o una città.', true); input.focus(); return; }
+  busy(true);
+  say('Cerco l\'indirizzo…');
+  try {
+    const from = await geocode(text);
+    if (!from) { say('Indirizzo non trovato. Aggiungi la città.', true); return; }
+    await routeFrom(from);
+  } catch (err) {
+    say('Ricerca non riuscita. Controlla la connessione.', true);
+  } finally {
+    busy(false);
+  }
+});
+
+input.addEventListener('input', () => { if (msg.classList.contains('error')) say(''); });
+
+geoBtn.addEventListener('click', () => {
+  if (!('geolocation' in navigator)) { say('Il tuo browser non dà la posizione. Scrivi l\'indirizzo.', true); return; }
+  busy(true);
+  say('Cerco la tua posizione…');
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      await routeFrom({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      busy(false);
+    },
+    (err) => {
+      busy(false);
+      say(err.code === 1 ? 'Posizione non permessa. Scrivi l\'indirizzo.' : 'Posizione non trovata. Scrivi l\'indirizzo.', true);
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+});

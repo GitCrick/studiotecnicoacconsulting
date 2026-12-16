@@ -1,0 +1,46 @@
+# Foto di esempio (Unsplash, licenza gratuita)
+
+Provvisorie: da sostituire con le foto vere di papà prima di pubblicare.
+
+- bonifiche.webp: Built Robotics, https://unsplash.com/photos/Bkjia_-86C4
+- indagini.webp: Janik, https://unsplash.com/photos/SBQ90Ov3A6E
+- fondazioni.webp: Ricardo Gomez Angel, https://unsplash.com/photos/jYNvXKTUYvs
+- lavoro-1.webp: Ray Donnelly, https://unsplash.com/photos/YybYC5zC1Mk
+- lavoro-2.webp: Jon Tyson, https://unsplash.com/photos/gIuwiRLL0TU
+- lavoro-3.webp: Siebe Warmoeskerken, https://unsplash.com/photos/E1idy3HMu3g
+- lavoro-4.webp: Gennifer Miller, https://unsplash.com/photos/Mb_r0CIDFh8
+- gallerie/bonifiche-1.webp: Built Robotics, https://unsplash.com/photos/Bkjia_-86C4
+- gallerie/bonifiche-2.webp: Abdul Zreika, https://unsplash.com/photos/maVHoAWycOs
+- gallerie/bonifiche-3.webp: Iain, https://unsplash.com/photos/FeO9AixmDt0
+- gallerie/bonifiche-4.webp: Vadym Alyekseyenko, https://unsplash.com/photos/xW2Dy18xHLs
+- gallerie/bonifiche-5.webp: Vadym Alyekseyenko, https://unsplash.com/photos/SHML6qdAcI0
+- gallerie/indagini-1.webp: Janik, https://unsplash.com/photos/SBQ90Ov3A6E
+- gallerie/indagini-2.webp: Олег Мороз, https://unsplash.com/photos/v4-sC5CzVoo
+- gallerie/indagini-3.webp: Melody Zimmerman, https://unsplash.com/photos/j2VRF8uHW-c
+- gallerie/indagini-4.webp: Joakim Nådell, https://unsplash.com/photos/pHOAa_r-1ns
+- gallerie/indagini-5.webp: Elham Abdi, https://unsplash.com/photos/IkqIwPKdXio
+- gallerie/fondazioni-1.webp: Ricardo Gomez Angel, https://unsplash.com/photos/jYNvXKTUYvs
+- gallerie/fondazioni-2.webp: Fons Heijnsbroek, https://unsplash.com/photos/4xLxkDeiJC0
+- gallerie/fondazioni-3.webp: Toni  Reed, https://unsplash.com/photos/dSjrv4w1g1Q
+- gallerie/fondazioni-4.webp: Di, https://unsplash.com/photos/F1MlxlEpaOk
+- gallerie/fondazioni-5.webp: Samuel Cruz, https://unsplash.com/photos/m7JngCMSQvc
+- gallerie/lavoro-1-1.webp: Ray Donnelly, https://unsplash.com/photos/YybYC5zC1Mk
+- gallerie/lavoro-1-2.webp: Scott Blake, https://unsplash.com/photos/s9XDWLJ_LyE
+- gallerie/lavoro-1-3.webp: Ivan Henao, https://unsplash.com/photos/04rZ7R1fKhY
+- gallerie/lavoro-1-4.webp: Sim Kimhort, https://unsplash.com/photos/2fq6HAG7PUw
+- gallerie/lavoro-1-5.webp: Mathias Reding, https://unsplash.com/photos/BhctH6b8hdA
+- gallerie/lavoro-2-1.webp: Jon Tyson, https://unsplash.com/photos/gIuwiRLL0TU
+- gallerie/lavoro-2-2.webp: Reto Simonet, https://unsplash.com/photos/WN9QRESOu5c
+- gallerie/lavoro-2-3.webp: K8, https://unsplash.com/photos/6YTyk3BFsHI
+- gallerie/lavoro-2-4.webp: Di, https://unsplash.com/photos/P6bOdzRk7TY
+- gallerie/lavoro-2-5.webp: Jackson Allan, https://unsplash.com/photos/M48wzb6VlEA
+- gallerie/lavoro-3-1.webp: Siebe Warmoeskerken, https://unsplash.com/photos/E1idy3HMu3g
+- gallerie/lavoro-3-2.webp: Evgeni Tcherkasski, https://unsplash.com/photos/cE4BazvvAqI
+- gallerie/lavoro-3-3.webp: Logan Easterling, https://unsplash.com/photos/K5cK1sDq52k
+- gallerie/lavoro-3-4.webp: Vitor Paladini, https://unsplash.com/photos/zfPksMTcWAA
+- gallerie/lavoro-3-5.webp: Nate Hess, https://unsplash.com/photos/BTx9028NrYw
+- gallerie/lavoro-4-1.webp: Gennifer Miller, https://unsplash.com/photos/Mb_r0CIDFh8
+- gallerie/lavoro-4-2.webp: Steffen Lemmerzahl, https://unsplash.com/photos/rc3kAwtUkyA
+- gallerie/lavoro-4-3.webp: Bernd 📷 Dittrich, https://unsplash.com/photos/II8zv5ef8l4
+- gallerie/lavoro-4-4.webp: Rafael Peier, https://unsplash.com/photos/4PlGL1ZTc_w
+- gallerie/lavoro-4-5.webp: Bernard Hermant, https://unsplash.com/photos/NapE4xohSbI
