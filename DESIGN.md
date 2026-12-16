@@ -21,6 +21,10 @@ Nessuna etichetta maiuscola sopra i titoli, nessuna parola colorata o in corsivo
 Angoli a 0. Niente ombre, niente sfumature decorative (solo il velo sulla foto d'apertura, per leggere il testo). Righe da 1px.
 Griglia a 12 colonne, margine `--pad`. Tutto allineato a sinistra.
 
+## Apertura
+Video di sfondo: un palo che affonda nel terreno (`video/`, Pexels, autore Sergei Starostin, licenza gratuita, pagina pexels.com/video/39933092). Solo sfondo: mai presentarlo come lavoro dello studio. Se papà ha un video suo, si sostituisce.
+Barra trasparente sul video, senza riquadri: logo senza contorni bianchi (Cristian non li vuole), con la C in un blu più chiaro `#5157CF` solo sul video (`logo-ac-video.svg`), nome in Manrope 800 azzurro `#AEBBFF`, tasto "Contattami" di vetro, arrotondato, con punto rosso che lo riempie (unico elemento tondo del sito). Scendendo la barra diventa bianca, il nome blu `#29265F` e la C torna del blu originale. Voci del menu: pastiglia di vetro che segue il mouse da una all'altra. Al clic, su voci e tasto: tre strati (azzurro, blu, rosso) che salgono e poi escono dall'alto.
+
 ## Movimento
 Dopo l'ok sulla versione ferma. Morbido e discreto: solo `transform` e `opacity`.
 

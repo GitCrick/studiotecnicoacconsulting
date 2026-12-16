@@ -7,31 +7,37 @@
   <meta name="description" content="Studio dell'ing. Antonello Casaretti a Benevento. Strutture, fondazioni, indagini geologiche e bonifiche.">
   <meta name="robots" content="noindex">
   <link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="preload" href="fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=2">
   <link rel="stylesheet" href="vendor/lenis.css">
   <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top"><img src="img/logo-ac.svg" width="56" height="41" alt="">AC Consulting</a>
+  <a class="brand" href="#top"><span class="brand-logo"><img src="img/logo-ac.svg" width="56" height="41" alt=""><img class="chiaro" src="img/logo-ac-video.svg" width="56" height="41" alt=""></span><span class="brand-nome">AC Consulting</span></a>
   <nav>
-    <a href="#servizi">Servizi</a>
-    <a href="#lavori">Lavori</a>
-    <a href="#studio">Lo studio</a>
-    <a href="#dove">Dove siamo</a>
-    <a href="#contatti" class="nav-cta">Contatti</a>
+    <span class="nav-pill" aria-hidden="true"></span>
+    <a href="#servizi"><span class="nav-t"><span>Servizi</span></span></a>
+    <a href="#lavori"><span class="nav-t"><span>Lavori</span></span></a>
+    <a href="#studio"><span class="nav-t"><span>Lo studio</span></span></a>
+    <a href="#dove"><span class="nav-t"><span>Dove siamo</span></span></a>
+    <a href="#contatti" class="nav-contatti"><i aria-hidden="true"></i><span class="nav-t"><span>Contattami</span></span></a>
   </nav>
 </header>
 
 <main>
-  <!-- APERTURA. Foto di esempio: qui va un cantiere vero dello studio -->
+  <!-- APERTURA. Video di sfondo da Pexels (Sergei Starostin, licenza gratuita): non è un lavoro dello studio.
+       La foto è il primo fotogramma del video e resta visibile finché il video non parte. -->
   <section class="hero" id="top">
-    <picture>
-      <source media="(max-width: 900px)" srcset="img/apertura-tel.webp">
-      <img class="hero-foto" src="img/apertura.webp" width="2200" height="1380" alt="Cantiere di una grande fondazione in cemento armato" fetchpriority="high">
-    </picture>
+    <div class="hero-sfondo">
+      <picture>
+        <source media="(max-width: 900px)" srcset="video/apertura-tel.webp">
+        <img class="hero-foto" src="video/apertura.webp" width="2560" height="1440" alt="Un palo di fondazione che affonda nel terreno" fetchpriority="high">
+      </picture>
+      <video class="hero-foto hero-video" id="hero-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-pc="video/apertura.mp4" data-tel="video/apertura-tel.mp4"></video>
+    </div>
     <div class="hero-in">
       <h1>Prima il terreno.<br> Poi la struttura.</h1>
       <div class="hero-sotto">
@@ -185,6 +191,6 @@
 
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/leaflet.js"></script>
-<script src="script.js?v=1"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>

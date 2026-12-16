@@ -31,6 +31,22 @@ if (!reduce && window.Lenis) {
   requestAnimationFrame(raf);
 }
 
+/* Video dell'apertura: parte dopo la foto, si ferma quando non si vede.
+   Con le animazioni disattivate o il risparmio dati resta la foto. */
+(() => {
+  const v = document.getElementById('hero-video');
+  if (!v || reduce || (navigator.connection && navigator.connection.saveData)) return;
+  const tel = matchMedia('(max-width: 900px)');
+  let visible = true;
+  const play = () => { if (visible && !document.hidden) v.play().catch(() => {}); };
+  const load = () => { v.classList.remove('va'); v.src = tel.matches ? v.dataset.tel : v.dataset.pc; play(); };
+  v.addEventListener('playing', () => v.classList.add('va'));
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) play(); else v.pause(); }).observe(v);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else play(); });
+  tel.addEventListener('change', load);
+  if (document.readyState === 'complete') load(); else addEventListener('load', load, { once: true });
+})();
+
 /* ===== Barra: trasparente sulla foto, bianca appena si scende ===== */
 (function () {
   const nav = document.getElementById('nav');
@@ -39,6 +55,60 @@ if (!reduce && window.Lenis) {
   addEventListener('scroll', set, { passive: true });
   addEventListener('resize', set);
   set();
+})();
+
+/* ===== Pastiglia di vetro che segue il mouse sulle voci ===== */
+(function () {
+  const pill = document.querySelector('.nav-pill');
+  if (!pill || !matchMedia('(hover: hover)').matches) return;
+  const menu = pill.parentElement;
+  const off = () => pill.classList.remove('on');
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('pointerenter', () => {
+    if (a.classList.contains('nav-contatti')) { off(); return; }
+    const nuova = !pill.classList.contains('on');
+    if (nuova) pill.classList.add('ferma'); // la prima volta nasce sul posto, senza scivolare
+    pill.style.width = a.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    if (nuova) { void pill.offsetWidth; pill.classList.remove('ferma'); }
+    pill.classList.add('on');
+  }));
+  menu.addEventListener('pointerleave', off);
+})();
+
+/* ===== Clic sul menu: gli strati salgono, la scritta gira, poi tutto esce dall'alto ===== */
+(function () {
+  if (reduce || !Element.prototype.animate) return;
+  const COLORI = ['#AEBBFF', '#5157CF', '#E2231A'];
+  const OUT = 'cubic-bezier(.22, 1, .36, 1)', INOUT = 'cubic-bezier(.76, 0, .24, 1)', IN = 'cubic-bezier(.5, 0, .75, 0)';
+  const attive = new WeakMap();
+  function strati(a) {
+    if (attive.has(a)) attive.get(a)();
+    const v = a.classList.contains('nav-contatti') ? 1 : 0.72; // le voci sono più veloci del tasto
+    const box = document.createElement('span');
+    box.className = 'strati';
+    const anim = [];
+    COLORI.forEach((c, i) => {
+      const s = document.createElement('b');
+      s.style.background = c;
+      box.append(s);
+      anim.push(s.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(-22%)' }], { duration: 760 * v, delay: i * 110 * v, easing: OUT, fill: 'both' }));
+      anim.push(s.animate([{ transform: 'translateY(-22%)' }, { transform: 'translateY(-112%)' }], { duration: 760 * v, delay: (1080 + (2 - i) * 70) * v, easing: INOUT, fill: 'forwards' }));
+    });
+    a.append(box);
+    anim.push(a.querySelector('.nav-t > span').animate([
+      { transform: 'none', easing: IN },
+      { transform: 'translateY(-38px)', color: '#fff', offset: .2 },
+      { transform: 'translateY(38px)', color: '#fff', offset: .2001 },
+      { transform: 'translateY(38px)', color: '#fff', offset: .28, easing: OUT },
+      { transform: 'none', color: '#fff', offset: .7 },
+      { transform: 'none', color: '#fff', offset: .9 },
+      { transform: 'none' },
+    ], { duration: 1600 * v }));
+    const fine = () => { attive.delete(a); anim.forEach((x) => x.cancel()); box.remove(); };
+    attive.set(a, fine);
+    Promise.all(anim.map((x) => x.finished)).then(fine, () => {});
+  }
+  document.querySelectorAll('.nav nav a').forEach((a) => a.addEventListener('click', () => strati(a)));
 })();
 
 /* ===== Servizi: la voce scelta cambia foto e accende lo strato ===== */
