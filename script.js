@@ -111,25 +111,6 @@ if (!reduce && window.Lenis) {
   document.querySelectorAll('.nav nav a').forEach((a) => a.addEventListener('click', () => strati(a)));
 })();
 
-/* ===== Servizi: la voce scelta cambia foto e accende lo strato ===== */
-(function () {
-  const voci = [...document.querySelectorAll('.voce')];
-  const foto = document.getElementById('servizi-foto');
-  const GAL = { strutture: 'lavoro-1', bonifiche: 'bonifiche', indagini: 'indagini', fondazioni: 'fondazioni' };
-  function scegli(s) {
-    voci.forEach((v) => v.setAttribute('aria-pressed', v.dataset.s === s));
-    foto.querySelectorAll('img').forEach((i) => i.classList.toggle('on', i.dataset.s === s));
-    document.querySelectorAll('.colonna [data-b]').forEach((g) => g.classList.toggle('on', g.dataset.b === s));
-    foto.dataset.galleria = GAL[s];
-  }
-  voci.forEach((v) => {
-    v.addEventListener('click', () => scegli(v.dataset.s));
-    v.addEventListener('focus', () => scegli(v.dataset.s));
-    v.addEventListener('mouseenter', () => scegli(v.dataset.s));
-  });
-  scegli('strutture');
-})();
-
 /* ===== Gallerie =====
    Una riga per galleria. "foto" = [larghezza, altezza] di ogni immagine, in ordine.
    "vere" = descrizioni delle prime foto che sono vere: su quelle non compare "Foto di esempio".

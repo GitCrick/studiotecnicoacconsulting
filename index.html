@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="fonts.css?v=2">
   <link rel="stylesheet" href="vendor/lenis.css">
   <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -58,38 +58,18 @@
   </section>
 
   <section class="servizi" id="servizi">
-    <div class="servizi-testo">
-      <h2>Servizi</h2>
-      <ul class="voci">
-        <li><button type="button" class="voce" data-s="strutture" aria-pressed="true"><span>Strutture e adeguamento sismico</span><small>Progetto e calcolo di edifici nuovi, verifica e rinforzo di quelli esistenti.</small></button></li>
-        <li><button type="button" class="voce" data-s="bonifiche" aria-pressed="false"><span>Bonifiche</span><small>Analisi dei siti inquinati, piano di bonifica e pratiche con gli enti.</small></button></li>
-        <li><button type="button" class="voce" data-s="indagini" aria-pressed="false"><span>Indagini geologiche</span><small>Prove sul terreno, relazione geologica e relazione geotecnica.</small></button></li>
-        <li><button type="button" class="voce" data-s="fondazioni" aria-pressed="false"><span>Fondazioni</span><small>Calcolo, pali, platee e consolidamento del terreno.</small></button></li>
-      </ul>
-    </div>
-    <div class="servizi-vista">
-      <!-- Colonna stratigrafica: mostra a che profondità lavora il servizio scelto -->
-      <svg class="colonna" viewBox="0 0 120 640" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <pattern id="t-rip" width="26" height="22" patternUnits="userSpaceOnUse"><path d="M4 15l4-7 6 5zM18 6l5-2 1 6z"/></pattern>
-          <pattern id="t-arg" width="30" height="14" patternUnits="userSpaceOnUse"><path d="M2 4h15M18 11h11"/></pattern>
-          <pattern id="t-ghi" width="28" height="24" patternUnits="userSpaceOnUse"><ellipse cx="8" cy="7" rx="6" ry="4"/><ellipse cx="21" cy="18" rx="5" ry="4"/></pattern>
-          <pattern id="t-roc" width="30" height="20" patternUnits="userSpaceOnUse"><path d="M0 10l8-6 8 7 14-8M4 19l9-5"/></pattern>
-        </defs>
-        <g data-b="strutture"><rect x="18" y="8" width="84" height="132"/><path d="M18 41h84M18 74h84M18 107h84M46 8v132M74 8v132"/></g>
-        <g data-b="bonifiche"><rect x="1" y="140" width="118" height="110" fill="url(#t-rip)"/><rect x="1" y="140" width="118" height="110"/></g>
-        <g data-b="indagini"><rect x="1" y="250" width="118" height="120" fill="url(#t-arg)"/><rect x="1" y="250" width="118" height="120"/></g>
-        <g data-b="fondazioni"><rect x="1" y="370" width="118" height="120" fill="url(#t-ghi)"/><rect x="1" y="370" width="118" height="120"/></g>
-        <g data-b="roccia"><rect x="1" y="490" width="118" height="149" fill="url(#t-roc)"/><rect x="1" y="490" width="118" height="149"/></g>
-        <path class="pali" d="M32 140V540M88 140V540"/>
-      </svg>
-      <button type="button" class="servizi-foto" id="servizi-foto" data-galleria="lavoro-1" aria-label="Apri le foto del servizio">
-        <img class="on" data-s="strutture" src="img/s-strutture.webp" width="1100" height="1200" alt="Telaio in cemento armato di un edificio" loading="lazy">
-        <img data-s="bonifiche" src="img/s-bonifiche.webp" width="1100" height="1200" alt="Escavatore che scava il terreno" loading="lazy">
-        <img data-s="indagini" src="img/s-indagini.webp" width="1100" height="1200" alt="Trivella al lavoro" loading="lazy">
-        <img data-s="fondazioni" src="img/s-fondazioni.webp" width="1100" height="1200" alt="Posa dell'armatura di una fondazione" loading="lazy">
-        <span>Esempio</span>
-      </button>
+    <div class="servizi-fermo">
+      <div class="servizi-testo">
+        <h2>Servizi</h2>
+        <ul class="voci">
+          <li><button type="button" class="voce" aria-pressed="true"><span>Strutture e adeguamento sismico</span><small><i>Progetto e calcolo di edifici nuovi, verifica e rinforzo di quelli esistenti.</i></small></button></li>
+          <li><button type="button" class="voce" aria-pressed="false"><span>Bonifiche</span><small><i>Analisi dei siti inquinati, piano di bonifica e pratiche con gli enti.</i></small></button></li>
+          <li><button type="button" class="voce" aria-pressed="false"><span>Indagini geologiche</span><small><i>Prove sul terreno, relazione geologica e relazione geotecnica.</i></small></button></li>
+          <li><button type="button" class="voce" aria-pressed="false"><span>Fondazioni</span><small><i>Calcolo, pali, platee e consolidamento del terreno.</i></small></button></li>
+        </ul>
+      </div>
+      <!-- Modello 3D disegnato da servizi.js: una scena per ogni voce -->
+      <div class="servizi-vista"><canvas id="modello" role="img" aria-label="Modello del terreno con un edificio: mostra il servizio scelto"></canvas></div>
     </div>
   </section>
 
@@ -191,6 +171,7 @@
 
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/leaflet.js"></script>
-<script src="script.js?v=4"></script>
+<script src="script.js?v=5"></script>
+<script src="servizi.js?v=3"></script>
 </body>
 </html>

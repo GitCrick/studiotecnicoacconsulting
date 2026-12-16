@@ -25,6 +25,10 @@ Griglia a 12 colonne, margine `--pad`. Tutto allineato a sinistra.
 Video di sfondo: un palo che affonda nel terreno (`video/`, Pexels, autore Sergei Starostin, licenza gratuita, pagina pexels.com/video/39933092). Solo sfondo: mai presentarlo come lavoro dello studio. Se papà ha un video suo, si sostituisce.
 Barra trasparente sul video, senza riquadri: logo senza contorni bianchi (Cristian non li vuole), con la C in un blu più chiaro `#5157CF` solo sul video (`logo-ac-video.svg`), nome in Manrope 800 azzurro `#AEBBFF`, tasto "Contattami" di vetro, arrotondato, con punto rosso che lo riempie (unico elemento tondo del sito). Scendendo la barra diventa bianca, il nome blu `#29265F` e la C torna del blu originale. Voci del menu: pastiglia di vetro che segue il mouse da una all'altra. Al clic, su voci e tasto: tre strati (azzurro, blu, rosso) che salgono e poi escono dall'alto.
 
+## Servizi
+Niente foto (scelta di Cristian). A destra un modello 3D su canvas, senza librerie (`servizi.js`): terreno a 3 strati con edificio. Quattro scene: terremoto e controventi, pozzi che tolgono l'inquinamento, strati che si aprono col sondaggio, pali che scendono. Cambiano col cursore (mai obbligare al clic), col focus, col tocco e scrollando. Il rosso indica sempre l'intervento dello studio, tranne nella bonifica dove i granelli rossi sono l'inquinamento.
+È uno schema: non mettere misure o numeri.
+
 ## Movimento
 Dopo l'ok sulla versione ferma. Morbido e discreto: solo `transform` e `opacity`.
 
