@@ -88,11 +88,27 @@ button { font: inherit; color: inherit; }
 .hero-in { position: relative; z-index: 1; width: 100%; padding: 130px var(--pad) clamp(28px, 5vh, 56px); }
 .hero h1 { font-size: clamp(44px, min(7.6vw, 14vh), 152px); line-height: .98; }
 .hero-sotto { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--gap); margin-top: clamp(24px, 4.5vh, 52px); padding-top: clamp(20px, 3vh, 32px); border-top: 1px solid rgba(255, 255, 255, .38); }
-.hero-sotto p { max-width: 42ch; margin-bottom: 22px; font-size: clamp(17px, 1.3vw, 22px); line-height: 1.42; }
-.hero-lavori { display: flex; gap: 14px; }
-.hero-lavori button { display: flex; align-items: stretch; width: clamp(250px, 21vw, 360px); padding: 0; border: 0; background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
-.hero-lavori img { width: 44%; aspect-ratio: 4 / 3; object-fit: cover; }
-.hero-lavori span { display: flex; flex-direction: column; justify-content: space-between; flex: 1; padding: 12px 14px; font-weight: 500; font-size: 16px; line-height: 1.25; }
+.hero-sotto p { max-width: 42ch; font-size: clamp(17px, 1.3vw, 22px); line-height: 1.42; }
+
+/* Tasto "Chiedi un sopralluogo": stesso vetro del tasto Contattami, col punto rosso che lo riempie */
+.btn-vetro { position: relative; isolation: isolate; overflow: hidden; flex: none; display: inline-flex; align-items: center; gap: 12px; height: 60px; padding: 0 30px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 99px; background: rgba(255, 255, 255, .12); backdrop-filter: blur(10px); color: #fff; font: 500 18px/1 var(--sans); text-decoration: none; transition: border-color .35s, transform .16s ease-out; -webkit-tap-highlight-color: transparent; }
+.btn-vetro i { width: 10px; height: 10px; border-radius: 50%; background: var(--red); z-index: -1; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.btn-vetro .nav-t { transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.btn-vetro:active { transform: scale(.97); }
+.btn-vetro:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@media (hover: hover) {
+  .btn-vetro:hover { border-color: var(--red); }
+  .btn-vetro:hover i { transform: scale(44); }
+  .btn-vetro:hover .nav-t { transform: translateX(-11px); }
+}
+
+/* Slogan: ogni 6,5 secondi gli strati (azzurro, blu, rosso) attraversano le lettere, dal basso verso l'alto */
+.slogan .w, .slogan .pt { display: inline-block; font-style: normal; }
+.hero .slogan { font-weight: 700; letter-spacing: -.045em; }
+.slogan .riga { background: linear-gradient(180deg, #fff 0 38%, #AEBBFF 38% 50%, #5157CF 50% 62%, #E2231A 62% 74%, #fff 74%); background-size: 100% 500%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: slogan-strati 6.5s cubic-bezier(.65, 0, .35, 1) var(--slogan-via, 2.4s) infinite; }
+.slogan .riga + br + .riga { animation-delay: calc(var(--slogan-via, 2.4s) + .35s); } /* con l'apertura parte dopo (script.js) */
+@keyframes slogan-strati { 0% { background-position: 0 0; } 42%, 100% { background-position: 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .slogan .riga { animation: none; } .btn-vetro, .btn-vetro i, .btn-vetro .nav-t { transition: none; } }
 small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
 
 /* ---------- Frase ---------- */
@@ -321,7 +337,8 @@ small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
   .hero-sfondo::after { content: ''; position: absolute; inset: 55% 0 -1px; background: linear-gradient(0deg, var(--ink), transparent); }
   .hero h1 { font-size: clamp(40px, 11.6vw, 72px); }
   .hero-sotto { display: block; }
-  .hero-lavori { display: none; }
+  .hero-sotto p { margin-bottom: 22px; }
+  .btn-vetro { height: 56px; padding: 0 24px; font-size: 17px; backdrop-filter: none; }
   .lavori, .studio, .dove-testa { grid-template-columns: 1fr; }
   .contatti { padding: 72px var(--pad) 56px; }
   .contatti-testa { margin-bottom: 32px; }
@@ -363,3 +380,28 @@ small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
   .route-numbers { flex-direction: column; gap: 2px; }
   .route-time { font-size: 27px; }
 }
+
+
+
+
+/* ===== Apertura: logo che si compone, poi salgono gli strati e scoprono il sito (movimento in script.js) ===== */
+.intro { display: none; --fondo: #DCE2FF; --luce: rgba(255, 255, 255, .85); --c: var(--navy); --nome: var(--navy); --bordo: #111; --grana: .07; } /* azzurro chiaro: il logo risalta */
+html.intro-on { overflow: hidden; }
+html.intro-on .intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: var(--fondo); }
+html.intro-on .intro::after { content: ''; position: absolute; inset: 0; opacity: var(--grana); mix-blend-mode: overlay; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+html.intro-on .intro.coperto { background: transparent; } html.intro-on .intro.coperto::after, .intro.coperto .intro-luce, .intro.coperto .intro-logo { visibility: hidden; }
+.intro-luce { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; background: radial-gradient(circle, var(--luce) 0%, transparent 55%); pointer-events: none; }
+.intro:not(.parte) .intro-logo, .intro:not(.parte) .intro-luce { opacity: 0; } /* aspettano che parta l'animazione */
+.intro-logo { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 1.6vw, 22px); }
+.intro svg { width: clamp(118px, 13vw, 184px); overflow: visible; }
+.intro svg path { stroke: var(--bordo); stroke-width: 2; stroke-linejoin: round; }
+.intro clipPath path { stroke: none; }
+.ia-c { fill: var(--c); }
+.ia-rosso { fill: var(--red); }
+.ia-lampo { mix-blend-mode: soft-light; }
+.intro-nome { display: flex; overflow: hidden; padding-bottom: .08em; color: var(--nome); font: 800 clamp(24px, 2.3vw, 34px)/1.1 'Manrope', var(--sans); letter-spacing: -.01em; }
+.intro-nome span { display: inline-block; }
+.intro-sotto { display: block; width: 100%; height: 2px; margin-top: calc(clamp(14px, 1.6vw, 22px) * -.4); background: var(--red); transform: scaleX(0); }
+.intro-strati { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.intro-strati b { position: absolute; left: -12%; top: 0; width: 124%; height: 135%; border-radius: 50% / 18%; transform: translateY(110%); }
+.intro-strati b:nth-child(1) { background: #AEBBFF; } .intro-strati b:nth-child(2) { background: #5157CF; } .intro-strati b:nth-child(3) { background: var(--red); }

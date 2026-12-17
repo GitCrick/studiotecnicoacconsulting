@@ -31,6 +31,48 @@ if (!reduce && window.Lenis) {
   requestAnimationFrame(raf);
 }
 
+/* ===== Apertura (scelta dal committente: "Disegno" su azzurro): il contorno del logo si traccia, entra il colore,
+   un lampo di luce lo attraversa, poi salgono gli strati (azzurro, blu, rosso, come nei tasti) e scoprono il sito ===== */
+(() => {
+  const box = document.getElementById('intro'), root = document.documentElement;
+  if (!box) return;
+  if (!root.classList.contains('intro-on') || !Element.prototype.animate) { root.classList.remove('intro-on'); box.remove(); return; }
+  box.classList.add('parte');
+  root.style.setProperty('--slogan-via', '5.6s'); // i colori dello slogan partono quando il sito è già scoperto
+  if (lenis) lenis.stop();
+  const OUT = 'cubic-bezier(.22, 1, .36, 1)', INOUT = 'cubic-bezier(.76, 0, .24, 1)', IN = 'cubic-bezier(.5, 0, .75, 0)', MORBIDO = 'cubic-bezier(.65, 0, .35, 1)';
+  const $i = (s) => box.querySelector(s), $$ = (s) => [...box.querySelectorAll(s)];
+  const logo = $i('.intro-logo'), C = $i('.ia-c'), R = $$('.ia-rosso'), lettere = $$('.intro-nome span'), strati = $$('.intro-strati b');
+  const A = (el, k, o) => el.animate(k, { fill: 'both', ...o });
+  let chiuso = false;
+  const fine = () => { if (chiuso) return; chiuso = true; root.classList.remove('intro-on'); box.remove(); if (lenis) lenis.start(); };
+
+  A($i('.intro-luce'), [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 1400, easing: OUT });
+  // il contorno si traccia in blu, poi entra il colore e il bordo torna scuro
+  const cs = getComputedStyle(box), traccia = cs.getPropertyValue('--nome').trim(), bordo = cs.getPropertyValue('--bordo').trim();
+  [C, ...R].forEach((p, i) => {
+    p.style.strokeDasharray = 1;
+    A(p, [{ strokeDashoffset: 1, fillOpacity: 0, stroke: traccia }, { strokeDashoffset: 0, fillOpacity: 0, stroke: traccia, offset: .7 }, { strokeDashoffset: 0, fillOpacity: 1, stroke: bordo }], { duration: 1150, delay: i ? 180 : 0, easing: 'cubic-bezier(.45, 0, .2, 1)' });
+  });
+  // lampo di luce sul logo finito, nome che sale lettera per lettera, riga rossa sotto
+  A($i('.ia-lampo'), [{ transform: 'skewX(-20deg) translateX(0)' }, { transform: 'skewX(-20deg) translateX(330px)' }], { duration: 900, delay: 1000, easing: MORBIDO });
+  lettere.forEach((l, i) => A(l, [{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 600, delay: 560 + i * 30, easing: OUT }));
+  A($i('.intro-sotto'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 560, delay: 1060, easing: MORBIDO });
+  // uscita: il logo sale, salgono gli strati, poi escono dall'alto e scoprono il sito
+  const T = 1750;
+  A(logo, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-28px)', opacity: 0 }], { duration: 360, delay: T, easing: IN });
+  strati.forEach((s, i) => A(s, [{ transform: 'translateY(110%)' }, { transform: 'translateY(-18%)' }], { duration: 440, delay: T + 40 + i * 70, easing: OUT }));
+  setTimeout(() => box.classList.add('coperto'), T + 600);
+  Promise.all(strati.map((s, i) => A(s, [{ transform: 'translateY(-18%)' }, { transform: 'translateY(-118%)' }], { duration: 900, delay: T + 620 + (2 - i) * 90, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'forwards' }).finished)).then(fine);
+  // il sito non arriva di colpo: il video si assesta piano, poi salgono il titolo, la riga sotto e la barra
+  const sito = (sel, k, o) => { const el = document.querySelector(sel); if (el) A(el, k, o).finished.then((x) => x.cancel()); };
+  sito('.hero-sfondo', [{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 1800, delay: T + 700, easing: OUT });
+  sito('.hero h1', [{ transform: 'translateY(48px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1100, delay: T + 1000, easing: OUT });
+  sito('.hero-sotto', [{ transform: 'translateY(32px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1100, delay: T + 1110, easing: OUT });
+  sito('.nav', [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: T + 1150, easing: 'ease-out' });
+  setTimeout(fine, 6000); // sicurezza: se qualcosa si blocca, il sito si apre comunque
+})();
+
 /* Video dell'apertura: parte dopo la foto, si ferma quando non si vede.
    Con le animazioni disattivate o il risparmio dati resta la foto. */
 (() => {
@@ -83,7 +125,7 @@ if (!reduce && window.Lenis) {
   const attive = new WeakMap();
   function strati(a) {
     if (attive.has(a)) attive.get(a)();
-    const v = a.classList.contains('nav-contatti') || a.classList.contains('tasto') ? 1 : 0.72; // le voci sono più veloci del tasto
+    const v = a.classList.contains('nav-contatti') || a.classList.contains('tasto') || a.classList.contains('btn-vetro') ? 1 : 0.72; // le voci sono più veloci del tasto
     const box = document.createElement('span');
     box.className = 'strati';
     const anim = [];
@@ -108,7 +150,7 @@ if (!reduce && window.Lenis) {
     attive.set(a, fine);
     Promise.all(anim.map((x) => x.finished)).then(fine, () => {});
   }
-  document.querySelectorAll('.nav nav a, .tasto').forEach((a) => a.addEventListener('click', () => strati(a)));
+  document.querySelectorAll('.nav nav a, .tasto, .btn-vetro').forEach((a) => a.addEventListener('click', () => strati(a)));
 })();
 
 /* ===== Gallerie =====
@@ -298,16 +340,16 @@ let youMarker = null;
 /* Stili della mappa (in anteprima si cambiano con i tasti sulla mappa) */
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const STYLES = {
-  colori: { label: 'Colori pieni', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM, max: 19 },
+  colori: { label: 'Colori pieni', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM, max: 19 },
   chiara: { label: 'Chiara colorata', url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attr: OSM + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', max: 20 },
   topo: { label: 'Topografica', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attr: OSM + ', <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)', max: 17 },
-  grigia: { label: 'Grigia', url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM, max: 19, grey: true },
+  grigia: { label: 'Grigia', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: OSM, max: 19, grey: true },
 };
 
 function setStyle(key) {
   const st = STYLES[key] || STYLES.colori;
   if (tiles) tiles.remove();
-  tiles = L.tileLayer(st.url, { maxZoom: st.max, attribution: st.attr, subdomains: 'abc' }).addTo(map);
+  tiles = L.tileLayer(st.url, { maxZoom: st.max, attribution: st.attr, subdomains: 'abc', keepBuffer: 4 }).addTo(map);
   if (map.getZoom() > st.max) map.setZoom(st.max);
   document.getElementById('map').classList.toggle('is-grey', !!st.grey);
   document.querySelectorAll('.map-styles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.style === key));
@@ -384,20 +426,11 @@ function armWheel() {
   box.addEventListener('mouseleave', off);
 }
 
-// La mappa si prepara solo quando la pagina è ferma: caricarla durante la discesa la farebbe scattare
+// La mappa si prepara subito dopo l'apertura della pagina, nei momenti liberi:
+// quando il visitatore arriva giù è già pronta, senza attese.
 (function () {
-  let timer = 0;
-  const near = () => document.querySelector('.map-wrap').getBoundingClientRect().top < innerHeight + 600;
-  const check = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (!near()) return;
-      removeEventListener('scroll', check);
-      initMap();
-    }, 220);
-  };
-  addEventListener('scroll', check, { passive: true });
-  check();
+  const pronta = () => ('requestIdleCallback' in window ? requestIdleCallback(initMap, { timeout: 1500 }) : setTimeout(initMap, 300));
+  if (document.readyState === 'complete') pronta(); else addEventListener('load', pronta, { once: true });
 })();
 
 /* Cerca l'indirizzo (Nominatim di OpenStreetMap) */
