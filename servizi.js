@@ -238,10 +238,10 @@
     }
 
     /* onde del terremoto sulla superficie */
-    if (S.rinf > .05 && !fermo) {
+    if (S.rinf > .05 && !fermo && te < 5.6) {
       g.save(); g.beginPath(); [P(-L, -L, 0), P(L, -L, 0), P(L, L, 0), P(-L, L, 0)].forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.clip();
       const o = P(0, 0, 0);
-      for (let i = 0; i < 4; i++) { const f = ((te * .55 + i / 4) % 1), r = (2.4 + f * 5) * k; g.strokeStyle = rgb(ROSSO, 1, S.rinf * (1 - f) * .75); g.lineWidth = k * .06; g.beginPath(); g.ellipse(o[0], o[1], r, r * sp, 0, 0, 7); g.stroke(); }
+      for (let i = 0; i < 4; i++) { const f = ((te * .55 + i / 4) % 1), r = (2.4 + f * 5) * k; g.strokeStyle = rgb(ROSSO, 1, S.rinf * (1 - f) * .75 * lim(1 - (te - 3) / 2.5)); g.lineWidth = k * .06; g.beginPath(); g.ellipse(o[0], o[1], r, r * sp, 0, 0, 7); g.stroke(); }
       g.restore();
     }
 
@@ -254,7 +254,7 @@
       g.globalAlpha = casa;
 if (casa > .3) { g.globalAlpha = casa * casa; ombraPianta(E + .45, 0, 7, .1, .075, -.12); g.globalAlpha = casa; }
       cemento(-E - .45, -E - .45, 0, E + .45, E + .45, B0); ombraPianta(E - 1.5, B0, 9, .19, .085);
-      const osc = fermo ? 0 : S.rinf * (.5 * Math.exp(-te * .95) + .035) * Math.sin(te * 5.2);
+      const osc = fermo ? 0 : S.rinf * (.5 * Math.exp(-te * .95)) * Math.sin(te * 5.2);
       const sposta = (f) => osc * Math.pow(f / N, 1.25) * 1.5;
       const colonne = []; PIL.forEach((x) => PIL.forEach((y) => colonne.push([x, y]))); colonne.sort((a, b) => prof(a[0], a[1]) - prof(b[0], b[1]));
       for (let f = 0; f < N; f++) {
