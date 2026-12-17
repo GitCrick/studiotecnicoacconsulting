@@ -116,6 +116,20 @@ small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
 .voce[aria-pressed="true"]::before { transform: none; }
 .servizi-vista { position: relative; min-height: 0; background: radial-gradient(circle at 50% 42%, #2C2A68 0%, var(--ink) 68%); }
 #modello { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Giorno / notte (versione realistica): il cielo caldo sfuma sopra quello notturno */
+.servizi-vista::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 38%, #FFD2A6 0%, #F7A06E 52%, #DE7656 100%); opacity: 0; transition: opacity .9s ease; }
+.servizi-vista.giorno::before { opacity: 1; }
+.giorno-notte { position: absolute; left: clamp(16px, 2.2vw, 32px); top: calc(76px + clamp(14px, 2.2vh, 28px)); z-index: 2; display: flex; padding: 4px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 99px; background: rgba(255, 255, 255, .12); backdrop-filter: blur(10px); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .9s, color .9s; }
+.gn-v { position: relative; z-index: 1; display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; font: 500 15px/1 var(--sans); transition: color .45s; }
+.gn-v svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.gn-v[data-v="0"] svg { fill: currentColor; stroke: none; }
+.gn-pill { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 99px; background: #fff; transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+.giorno-notte[data-v="0"] .gn-v[data-v="0"], .giorno-notte[data-v="1"] .gn-v[data-v="1"] { color: var(--ink); }
+.giorno-notte[data-v="1"] .gn-pill { transform: translateX(100%); }
+.servizi-vista.giorno .giorno-notte { border-color: rgba(23, 22, 58, .3); color: var(--ink); }
+.giorno-notte:active { transform: scale(.97); }
+@media (max-width: 900px) { .giorno-notte { top: 12px; left: 12px; } .gn-v { height: 36px; padding: 0 12px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .servizi-vista::before, .gn-pill, .gn-v { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .servizi { height: auto; } .voce, .voce * , .voce::before { transition: none !important; } }
 
 /* ---------- Lavori ---------- */
