@@ -337,10 +337,11 @@ if (casa > .3) { g.globalAlpha = casa * casa; ombraPianta(E + .45, 0, 7, .1, .07
   function giro(t) { raf = 0; if (!visibile) return; avanza(Math.min(.05, (t - ultimo) / 1000 || 0)); ultimo = t; disegna(t); raf = requestAnimationFrame(giro); }
   function parti() { if (!raf && visibile && !fermo) { ultimo = performance.now(); raf = requestAnimationFrame(giro); } }
 
+  let prossimo = () => {};
   function scegli(i) {
     voci.forEach((v, j) => v.setAttribute('aria-pressed', j === i));
     if (i === scena) return;
-    scena = i; t0 = performance.now();
+    scena = i; t0 = performance.now(); prossimo();
     if (fermo) { Object.assign(S, SCENE[i]); for (let j = 0; j < 4; j++) peso[j] = j === i ? 1 : 0; disegna(t0); }
   }
   function misura() {
@@ -375,6 +376,29 @@ if (casa > .3) { g.globalAlpha = casa * casa; ombraPianta(E + .45, 0, 7, .1, .07
     const i = Math.min(3, Math.floor(lim((scrollY - sez.offsetTop) / corsa) * 4));
     if (i !== daScroll) { if (daScroll !== -1 || i) scegli(i); daScroll = i; }
   }, { passive: true });
+  /* telefono: le scene scorrono da sole finché non si tocca una voce, e il modello gira scorrendo la pagina */
+  let tocco = false, giro2 = 0;
+  const TEMPI = [3800, 5000, 4200, 3400];            // quanto resta ogni scena: appena finisce l'animazione si passa alla dopo
+  const ferma = () => { tocco = true; clearTimeout(giro2); sez.classList.add('scelto'); };
+  prossimo = () => {                                  // giro automatico, finché la persona non sceglie lei
+    clearTimeout(giro2); if (tocco || fermo) return;
+    sez.style.setProperty('--passo', TEMPI[scena] + 'ms');
+    giro2 = setTimeout(() => { if (visibile && !document.hidden && !tocco) scegli((scena + 1) % 4); else prossimo(); }, TEMPI[scena]);
+  };
+  voci.forEach((v) => {
+    v.addEventListener('click', ferma);
+    v.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') ferma(); });
+  });
+  if (!fermo) {
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !tocco) { // ricomincia la scena quando torna sullo schermo
+      const v = voci[scena]; v.setAttribute('aria-pressed', 'false'); void v.offsetWidth; v.setAttribute('aria-pressed', 'true'); prossimo(); } }, { threshold: .35 }).observe(cv);
+  }
+  if (!largo.matches && !fermo) {
+    addEventListener('scroll', () => {
+      if (!visibile || largo.matches) return;
+      const r = cv.getBoundingClientRect(); mx = lim(((r.top + r.height / 2) / innerHeight - .5) * 2.4, -1, 1); my = -mx * .35;
+    }, { passive: true });
+  }
   sez.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
   new ResizeObserver(misura).observe(cv);
   new IntersectionObserver(([e]) => { const era = visibile; visibile = e.isIntersecting; if (visibile && !era) t0 = performance.now(); parti(); }, { threshold: .05 }).observe(cv);

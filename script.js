@@ -83,7 +83,7 @@ if (!reduce && window.Lenis) {
   const attive = new WeakMap();
   function strati(a) {
     if (attive.has(a)) attive.get(a)();
-    const v = a.classList.contains('nav-contatti') ? 1 : 0.72; // le voci sono più veloci del tasto
+    const v = a.classList.contains('nav-contatti') || a.classList.contains('tasto') ? 1 : 0.72; // le voci sono più veloci del tasto
     const box = document.createElement('span');
     box.className = 'strati';
     const anim = [];
@@ -97,9 +97,9 @@ if (!reduce && window.Lenis) {
     a.append(box);
     anim.push(a.querySelector('.nav-t > span').animate([
       { transform: 'none', easing: IN },
-      { transform: 'translateY(-38px)', color: '#fff', offset: .2 },
-      { transform: 'translateY(38px)', color: '#fff', offset: .2001 },
-      { transform: 'translateY(38px)', color: '#fff', offset: .28, easing: OUT },
+      { transform: 'translateY(-115%)', color: '#fff', offset: .2 },
+      { transform: 'translateY(115%)', color: '#fff', offset: .2001 },
+      { transform: 'translateY(115%)', color: '#fff', offset: .28, easing: OUT },
       { transform: 'none', color: '#fff', offset: .7 },
       { transform: 'none', color: '#fff', offset: .9 },
       { transform: 'none' },
@@ -108,7 +108,7 @@ if (!reduce && window.Lenis) {
     attive.set(a, fine);
     Promise.all(anim.map((x) => x.finished)).then(fine, () => {});
   }
-  document.querySelectorAll('.nav nav a').forEach((a) => a.addEventListener('click', () => strati(a)));
+  document.querySelectorAll('.nav nav a, .tasto').forEach((a) => a.addEventListener('click', () => strati(a)));
 })();
 
 /* ===== Gallerie =====
@@ -217,13 +217,67 @@ const GALLERIES = {
   });
 })();
 
-/* ===== Contatti ===== */
-document.querySelectorAll('.contact[data-kind]').forEach((a) => {
-  const k = a.dataset.kind;
-  if (k === 'wa') { a.href = 'https://wa.me/' + CONFIG.whatsapp; a.target = '_blank'; a.rel = 'noopener'; }
-  if (k === 'tel') a.href = 'tel:' + CONFIG.phone;
-  if (k === 'mail') a.href = 'mailto:' + CONFIG.email;
-});
+/* ===== Contatti: telefono, WhatsApp, email ===== */
+(function () {
+  const telefono = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const OGGETTO = 'Richiesta per un lavoro', TESTO = 'Buongiorno, vorrei parlarle di un lavoro. Si trova a ';
+  const avviso = document.getElementById('avviso');
+  let tAvviso = 0;
+  const dici = (t) => { avviso.textContent = t; avviso.classList.add('su'); clearTimeout(tAvviso); tAvviso = setTimeout(() => avviso.classList.remove('su'), 2600); };
+  async function copia(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+      const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.append(x); x.select();
+      const ok = document.execCommand('copy'); x.remove(); return ok;
+    }
+  }
+  const leggibile = CONFIG.phone.replace(/^\+39/, '+39 ').replace(/(\d{3})(\d{3,4})(\d{3,4})$/, '$1 $2 $3');
+
+  // la luce del pannello segue il cursore
+  const pannello = document.getElementById('tasti');
+  pannello.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = pannello.getBoundingClientRect(); pannello.style.setProperty('--x', e.clientX - r.left + 'px'); pannello.style.setProperty('--y', e.clientY - r.top + 'px'); });
+  // senza cursore: le righe si accendono una dopo l'altra quando arrivano sullo schermo, e di nuovo al tocco
+  if (telefono && !reduce) {
+    const righe = [...pannello.querySelectorAll('.tasto')], spegni = new WeakMap();
+    const accendi = (b, dopo = 0, dura = 2300) => setTimeout(() => {
+      clearTimeout(spegni.get(b)); b.classList.remove('acceso'); void b.offsetWidth; b.classList.add('acceso');
+      spegni.set(b, setTimeout(() => b.classList.remove('acceso'), dura));
+    }, dopo);
+    new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { righe.forEach((b, i) => accendi(b, i * 420)); o.disconnect(); } }, { threshold: .6 }).observe(pannello);
+    righe.forEach((b) => b.addEventListener('touchstart', () => accendi(b, 0, 1800), { passive: true }));
+  }
+  const tel = document.querySelector('.tasto[data-kind="tel"]');
+  tel.addEventListener('click', async () => {
+    const ok = await copia(CONFIG.phone);
+    if (telefono) { dici(ok ? 'Numero copiato, apro la chiamata' : 'Apro la chiamata'); setTimeout(() => { location.href = 'tel:' + CONFIG.phone; }, 380); }
+    else dici(ok ? 'Numero copiato: ' + leggibile : 'Il numero è ' + leggibile);
+  });
+
+  const wa = document.querySelector('.tasto[data-kind="wa"]');
+  wa.href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(TESTO);
+  wa.target = '_blank'; wa.rel = 'noopener';
+
+  const mail = document.querySelector('.tasto[data-kind="mail"]'), menu = document.getElementById('scelta-mail');
+  const su = encodeURIComponent(OGGETTO), co = encodeURIComponent(TESTO), to = encodeURIComponent(CONFIG.email);
+  const indirizzi = {
+    gmail: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + to + '&su=' + su + '&body=' + co,
+    outlook: 'https://outlook.live.com/mail/0/deeplink/compose?to=' + to + '&subject=' + su + '&body=' + co,
+    app: 'mailto:' + CONFIG.email + '?subject=' + su + '&body=' + co,
+  };
+  menu.querySelectorAll('a[data-mail]').forEach((a) => { a.href = indirizzi[a.dataset.mail]; });
+  const chiudi = () => { menu.hidden = true; mail.setAttribute('aria-expanded', 'false'); };
+  mail.addEventListener('click', (e) => {
+    if (telefono) { location.href = indirizzi.app; return; }   // sul telefono si apre l'app di posta predefinita
+    e.stopPropagation(); const aperto = menu.hidden; menu.hidden = !aperto; mail.setAttribute('aria-expanded', aperto);
+    if (aperto) menu.querySelector('a').focus({ preventScroll: true });
+  });
+  menu.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-mail]'); if (!b) return;
+    if (b.dataset.mail === 'copia') dici((await copia(CONFIG.email)) ? 'Indirizzo copiato: ' + CONFIG.email : 'L\'indirizzo è ' + CONFIG.email);
+    chiudi();
+  });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) chiudi(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { chiudi(); mail.focus(); } });
+})();
 
 /* ===== Mappa e percorso ===== */
 const S = CONFIG.studio;

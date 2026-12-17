@@ -40,3 +40,10 @@ Dopo l'ok sulla versione ferma. Morbido e discreto: solo `transform` e `opacity`
 Le foto con scritto "Esempio" vanno sostituite prima di pubblicare.
 **Collaudo**: il collaudo statico lo fa un ingegnere che non ha progettato né diretto l'opera. Mai scrivere che lo stesso tecnico segue tutto "fino al collaudo".
 **Relazione geologica**: di norma la firma un geologo iscritto all'albo. Far confermare a papà se può offrirla lui.
+
+## Contatti
+Pannello unico con tre tasti (Chiamami, WhatsApp, Scrivimi): icone disegnate a mano che si animano (squillo, puntini, busta che si apre), luce che segue il cursore, freccia che entra, strati al clic. Su telefono tre righe che si accendono da sole quando arrivano sullo schermo e al tocco. Niente scritte piccole dentro i tasti.
+Chiamami copia il numero (da telefono apre anche la chiamata); WhatsApp apre la chat con un messaggio pronto; Scrivimi apre l'app di posta da telefono, da PC fa scegliere Gmail, Outlook, app o copia.
+
+## Ritratto
+`img/antonello-ritratto.webp`: ritocco con Nano Banana 3 della foto di gruppo (colletto completato, tessuto da completo). Viso non modificato. Meglio sostituirlo con una foto nuova vera quando papà la fa.
