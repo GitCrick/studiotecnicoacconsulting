@@ -238,6 +238,14 @@ small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
 .tappe-box.attiva li > span { opacity: .4; }
 .tappe-box.attiva li.su > span { opacity: 1; transform: translateX(8px); }
 .tappe-box.attiva li.su::before { background: var(--navy); transform: translateY(-50%) scale(1.3); }
+/* Telefono (niente mouse): quando il percorso arriva sullo schermo la linea si riempie dall'alto
+   e le tappe compaiono una dopo l'altra, 90 ms di distanza (pallino che si accende, anno e testo che salgono). Una volta sola. */
+.tappe-box.tappe-anima .tappe::after { transition: transform .75s cubic-bezier(.65, 0, .35, 1) .05s; }
+.tappe-box.tappe-anima li::before { transform: translateY(-50%) scale(0); transition: transform .45s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * 90ms + 80ms), background-color .3s ease calc(var(--i) * 90ms + 250ms); }
+.tappe-box.tappe-anima li > span { opacity: 0; transform: translateY(10px); transition: opacity .5s ease calc(var(--i) * 90ms + 120ms), transform .6s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * 90ms + 120ms); }
+.tappe-box.tappe-anima.tappe-dentro { --prog: 1; }
+.tappe-box.tappe-anima.tappe-dentro li::before { transform: translateY(-50%) scale(1); background: var(--navy); }
+.tappe-box.tappe-anima.tappe-dentro li > span { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .tappe::after, .tappe-velo, .tappe li > span, .tappe li::before { transition: none; } }
 /* foto di papà come "tessera di vetro": cornice chiara spessa 8px con riflessi, la foto dentro con angoli stondati.
    Col cursore sopra si inclina in 3D verso il mouse (max 4°) e si stacca appena dal fondo.
@@ -666,7 +674,9 @@ html.intro-on .intro.coperto { background: transparent; } html.intro-on .intro.c
 /* Titoli delle sezioni: le lettere arrivano sfocate e diventano nitide una dopo l'altra (28 ms tra una e l'altra),
    salendo appena. Le parole non vanno mai a capo a metà (.tc-p). Classi e ritardi li mette script.js */
 .tc-p { white-space: nowrap; }
-.tc-l { display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(.12em); }
+/* il box di ogni lettera è allargato (padding) e poi rimesso a posto (margine negativo): sul telefono la sfocatura
+   viene tagliata al bordo del box, e senza questo la gamba della "g" usciva mozzata */
+.tc-l { display: inline-block; padding: .14em .04em .26em; margin: -.14em -.04em -.26em; opacity: 0; filter: blur(8px); transform: translateY(.12em); }
 .tc-via .tc-l { animation: tc-nitida .7s cubic-bezier(.22, 1, .36, 1) var(--d) both; }
 @keyframes tc-nitida { 60% { filter: blur(0); } to { opacity: 1; filter: blur(0); transform: none; } }
 @media (max-width: 767px) { .tc-l { filter: blur(5px); } }

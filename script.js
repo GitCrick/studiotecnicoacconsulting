@@ -690,6 +690,7 @@ form.addEventListener('submit', async (e) => {
 input.addEventListener('input', () => { if (msg.classList.contains('error')) say(''); });
 
 geoBtn.addEventListener('click', () => {
+  if (!window.isSecureContext) { say('La posizione funziona solo sul sito in https. Scrivi l\'indirizzo.', true); return; }
   if (!('geolocation' in navigator)) { say('Il tuo browser non dà la posizione. Scrivi l\'indirizzo.', true); return; }
   busy(true);
   say('Cerco la tua posizione…');
@@ -700,7 +701,7 @@ geoBtn.addEventListener('click', () => {
     },
     (err) => {
       busy(false);
-      say(err.code === 1 ? 'Posizione non permessa. Scrivi l\'indirizzo.' : 'Posizione non trovata. Scrivi l\'indirizzo.', true);
+      say(err.code === 1 ? 'Posizione bloccata: attivala nelle impostazioni del browser, oppure scrivi l\'indirizzo.' : 'Posizione non trovata. Scrivi l\'indirizzo.', true);
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
   );
@@ -1175,6 +1176,17 @@ const ventaglio = (() => {
     box.style.setProperty('--prog', Math.min(1, Math.max(0, (pallino - cima) / (fondo - cima))).toFixed(3));
     box.classList.add('attiva');
   };
+  // telefono: entrata delle tappe una volta sola, quando il percorso sale sopra l'80% dello schermo
+  if (!matchMedia('(hover: hover)').matches && !reduce && 'IntersectionObserver' in window) {
+    righe.forEach((li, i) => li.style.setProperty('--i', i));
+    box.classList.add('tappe-anima');
+    const io = new IntersectionObserver((v) => {
+      if (!v[0].isIntersecting) return;
+      box.classList.add('tappe-dentro');
+      io.disconnect();
+    }, { rootMargin: '0px 0px -20% 0px' });
+    io.observe(ol);
+  }
   righe.forEach((li) => li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') punta(li); }));
   box.addEventListener('pointerleave', (e) => {
     if (e.pointerType !== 'mouse') return;
