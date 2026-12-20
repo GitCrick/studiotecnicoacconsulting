@@ -13,8 +13,25 @@
     const nuovi = {};
     const nomi = ['erba-su', 'vegetale-x', 'vegetale-y', 'argilla-su', 'argilla-x', 'argilla-y', 'ghiaia-su', 'ghiaia-x', 'ghiaia-y', 'roccia-su', 'roccia-x', 'roccia-y'];
     let pronti = 0;
-    nomi.forEach((n) => { const i = new Image(); i.onload = () => { nuovi[n] = i; if (++pronti === nomi.length) { Object.assign(M, nuovi); disegna(performance.now()); } }; i.src = 'img/modello/' + n + '.webp'; });
-    if (!M.cemento) { const c = new Image(); c.onload = () => { M.cemento = c; disegna(performance.now()); }; c.src = 'img/modello/cemento.webp'; }
+    // ImageBitmap: le immagini si aprono in sottofondo e restano aperte, così disegnarle non blocca la pagina
+    // (sul telefono lento il primo disegno passa da ~270 ms a ~45 ms). Senza ImageBitmap: immagine normale.
+    const vecchio = (src, fatto) => { const i = new Image(); i.onload = () => fatto(i); i.src = src; };
+    const apri = (src, fatto) => {
+      if (!window.createImageBitmap) return vecchio(src, fatto);
+      fetch(src).then((r) => r.blob()).then((b) => createImageBitmap(b)).then(fatto, () => vecchio(src, fatto));
+    };
+    nomi.forEach((n) => apri('img/modello/' + n + '.webp', (i) => { nuovi[n] = i; if (++pronti === nomi.length) { Object.assign(M, nuovi); ridisegna(); } }));
+    if (!M.cemento) apri('img/modello/cemento.webp', (c) => { M.cemento = c; ridisegna(); });
+  };
+  /* il primo disegno con i materiali pesa (sul telefono ~0,2 s): se il modello non si vede, si fa a pagina ferma,
+     dopo l'apertura col logo e il titolo che sale; se si vede, subito */
+  let rinvio = false;
+  const ridisegna = () => {
+    if (visibile) { disegna(performance.now()); return; }
+    if (rinvio) return; rinvio = true;
+    const ora = () => { rinvio = false; if (!visibile) disegna(performance.now()); };
+    const libero = () => ('requestIdleCallback' in window ? requestIdleCallback(ora, { timeout: 2000 }) : setTimeout(ora, 200));
+    if (document.getElementById('intro')) addEventListener('intro-fine', () => setTimeout(libero, 800), { once: true }); else libero();
   };
   if (document.readyState === 'complete') carica(); else addEventListener('load', carica, { once: true });
   const TERRA = ['vegetale', 'argilla', 'ghiaia', 'roccia'];
@@ -49,9 +66,9 @@
     { yaw: .8, pit: .3, zoom: .93, cz: -1.15, apri: 0, a0: .13, a1: .13, a2: .2, a3: .24, casa: .5, rinf: 0, pali: 1, sonda: 0, macchia: 0, onde: 0 },
   ];
   const ETI = [
-    [['Rinforzo antisismico', 1, () => [PCX, PCY / 2, B0 + HP * (N - .55)], .93, .2], ['Telaio dell\'edificio', -1, () => [-PCX, PCY, B0 + HP * Math.max(1.4, N - 1.6)], .06, .27]],
-    [['Impianto di trattamento', 1, () => [IMP[0], IMP[1], .95], .93, .2], ['Terreno inquinato', -1, () => [MC[0], MC[1] + 1.4, -2.3], .06, .9]],
-    [['Indagine sismica', 1, () => [SX, SY, .5], .93, .2], ['Strati del terreno', -1, () => [-L, L, -4.3], .07, .86]],
+    [['Rinforzo antisismico', 1, () => [PCX, (PY[1] + PY[2]) / 2, B0 + HP * (N - 1.5)], .93, .2], ['Telaio dell\'edificio', -1, () => [-PCX, PCY, B0 + HP * Math.max(1.4, N - 1.6)], .06, .27]],
+    [['Impianto di trattamento', 1, () => [IMP[0], IMP[1], .95], .93, .2], ['Terreno inquinato', -1, () => [MC[0], MC[1], -1.9], .06, .9]],
+    [['Indagine sismica', 1, () => [SX, SY, .5], .93, .2], ['Strati del terreno', -1, () => [-L * .45, L, Z[2]], .07, .86]],
     [['Platea', 1, () => [2.95, 0, .2], .93, .24], ['Pali', -1, () => [-PCX, PCY, -4.6], .07, .86]],
   ];
   const S = { ...SCENE[0] }, V = {}, peso = [1, 0, 0, 0];
@@ -378,7 +395,7 @@
     const te = fermo ? 60 : (t - t0) / 1000;
     const yaw = S.yaw + rx * .16 + (fermo ? 0 : Math.sin(t / 4200) * .05), pit = S.pit - ry * .07;
     c = Math.cos(yaw); s = Math.sin(yaw); sp = Math.sin(pit); cp = Math.cos(pit);
-    k = Math.min(W / 15.4, H / 14.2) * S.zoom; ox = W * (.5 - .035 * S.sonda); oy = (H + (largo.matches ? 76 : 0)) / 2;
+    k = Math.min(W / 15.4, H / 14.2) * S.zoom * (largo.matches ? 1 : 1.1); ox = W * (.5 - .035 * S.sonda); oy = (H + (largo.matches ? 76 : 0)) / 2;
     const A = [S.a0, S.a1, S.a2, S.a3], vivo = 1 - Math.min(1, S.apri);
 
     // ombra morbida sotto il blocco
@@ -448,27 +465,42 @@
       if (S.sonda > .02 && i > 0) { const p = pezzi(i, 0, puntaSonda, false); if (p && puntaSonda < Z[i]) { const q = P(3.1, 3.1, p[1]); g.fillStyle = 'rgba(23,22,58,' + .5 * S.sonda + ')'; g.beginPath(); g.ellipse(q[0], q[1], .34 * k, .34 * k * sp, 0, 0, 7); g.fill(); tubo(3.1, 3.1, p[0], p[1], .17, ROSSO, S.sonda); } }
     }
 
-    /* indagine sismica: un colpo sul prato, le onde scendono, ogni strato ne rimanda indietro una parte ai geofoni */
+    /* indagine sismica: un colpo sul prato, le onde scendono, ogni confine tra strati si accende
+       dal punto sotto il colpo verso i lati e rimanda un'onda ai geofoni */
     if (S.onde > .02) {
-      const tw = fermo ? 1.2 : te % 4.4, rr = Math.max(0, tw - .16) * 2.9, X = s > 0 ? L : -L, Y = c > 0 ? L : -L;
-      const BIANCO = mix([236, 240, 255, 1], [255, 255, 255, 1]), ORO = [255, 196, 70];
+      const tw = fermo ? 1.6 : te % 4.4, rr = Math.max(0, tw - .16) * 2.9, X = s > 0 ? L : -L, Y = c > 0 ? L : -L;
+      const PAL = { onda: [236, 240, 255], confine: [174, 187, 255], eco: [255, 92, 72] }; // colori del sito: bianco, azzurro, rosso
       const facce = [[(u, z) => P(X, u, z), SY], [(u, z) => P(u, Y, z), SX]];
-      const arco = (Q, cu, cz, r, su, th0 = 0) => { g.beginPath(); for (let n = 0; n <= 28; n++) { const th = th0 + (Math.PI - 2 * th0) * n / 28, u = cu + r * Math.cos(th), z = su ? cz + r * Math.sin(th) : cz - r * Math.sin(th); const p = Q(lim(u, -L, L), z); n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); };
+      const arco = (Q, cu, cz, r, su, th0 = 0) => { g.beginPath(); for (let n = 0; n <= 30; n++) { const th = th0 + (Math.PI - 2 * th0) * n / 30, u = cu + r * Math.cos(th), z = su ? cz + r * Math.sin(th) : cz - r * Math.sin(th); const p = Q(lim(u, -L, L), z); n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } };
+      // linea di luce: alone largo e tenue, poi un filo brillante al centro
+      const luce = (col, a, w) => { if (a < .01) return; g.lineCap = 'round'; g.strokeStyle = rgb(col, 1, a * .16); g.lineWidth = w * 5.5; g.stroke(); g.strokeStyle = rgb(col, 1, a * .34); g.lineWidth = w * 2.4; g.stroke(); g.strokeStyle = rgb(col.map((v) => v * .4 + 153), 1, a); g.lineWidth = w; g.stroke(); };
+      const w0 = Math.max(1.2, k * .045);
       for (const [Q, cu] of facce) {
         g.save(); g.beginPath(); [Q(-L, 0), Q(L, 0), Q(L, Z[4]), Q(-L, Z[4])].forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.clip();
-        // onda che scende: tre fronti uno dietro l'altro
-        for (let n = 0; n < 3; n++) { const r = rr - n * .45; if (r <= .05) continue; g.strokeStyle = rgb(BIANCO.slice(0, 3), 1, S.onde * lim(1 - r / 8.5) * (1 - n * .3) * .9); g.lineWidth = Math.max(1.2, k * (.07 - n * .018)); arco(Q, cu, 0, r, false); }
-        // confini tra gli strati: si accendono quando l'onda li tocca, e rimandano su un'onda dorata
+        // fronte dell'onda che scende, con una seconda onda più debole dietro
+        for (let n = 0; n < 2; n++) { const r = rr - n * .7; if (r <= .05) continue; arco(Q, cu, 0, r, false); luce(PAL.onda, S.onde * lim(1 - r / 9) * (n ? .45 : 1), w0 * (n ? .8 : 1)); }
         for (let j = 1; j < 4; j++) {
           const d = -Z[j]; if (rr < d) continue;
-          const fl = S.onde * lim(1 - (rr - d) / 2.6); if (fl > .01) { const a = Q(-L, Z[j]), b = Q(L, Z[j]); g.strokeStyle = rgb(ORO, 1, fl); g.lineWidth = Math.max(2, k * .09); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
-          const ra = S.onde * .85 * lim(1 - (rr - d) / (d + 4)); if (ra > .01 && rr < 2 * d + 5) { g.strokeStyle = rgb(ORO, 1.05, ra); g.lineWidth = Math.max(1.4, k * .055); arco(Q, cu, 2 * Z[j], rr, true, Math.asin(Math.min(1, d / rr))); }
+          // il confine si accende dove l'onda lo tocca: dal punto sotto il colpo verso i lati
+          const sp2 = Math.sqrt(rr * rr - d * d), fl = S.onde * lim(1 - (rr - d) / 3.2);
+          if (fl > .01) {
+            const u0 = lim(cu - sp2, -L, L), u1 = lim(cu + sp2, -L, L), a0 = Q(u0, Z[j]), a1 = Q(u1, Z[j]);
+            const fascia = g.createLinearGradient(a0[0], a0[1], a1[0], a1[1]);
+            fascia.addColorStop(0, rgb(PAL.confine, 1, 0)); fascia.addColorStop(.5, rgb(PAL.confine, 1, 1)); fascia.addColorStop(1, rgb(PAL.confine, 1, 0));
+            g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]);
+            g.strokeStyle = rgb(PAL.confine, 1, fl * .26); g.lineWidth = w0 * 7; g.stroke();
+            g.globalAlpha = fl; g.strokeStyle = fascia; g.lineWidth = w0 * 2; g.stroke(); g.globalAlpha = 1;
+            // due scintille nei punti dove il fronte incrocia il confine
+            for (const u of [cu - sp2, cu + sp2]) { if (u < -L || u > L) continue; const p = Q(u, Z[j]), R = k * .32; const gl = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], R); gl.addColorStop(0, rgb([255, 255, 255], 1, fl)); gl.addColorStop(.3, rgb(PAL.confine, 1, fl * .7)); gl.addColorStop(1, rgb(PAL.confine, 1, 0)); g.fillStyle = gl; g.beginPath(); g.arc(p[0], p[1], R, 0, 7); g.fill(); }
+          }
+          // onda rimandata verso l'alto
+          const ra = S.onde * .9 * lim(1 - (rr - d) / (d + 4)); if (ra > .01 && rr < 2 * d + 5) { arco(Q, cu, 2 * Z[j], rr, true, Math.asin(Math.min(1, d / rr))); luce(PAL.eco, ra, w0 * .8); }
         }
         g.restore();
       }
-      // cerchi sul prato attorno al colpo
+      // cerchi di luce sul prato attorno al colpo
       g.save(); g.beginPath(); [P(-L, -L, 0), P(L, -L, 0), P(L, L, 0), P(-L, L, 0)].forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.clip();
-      { const o = P(SX, SY, 0); for (let n = 0; n < 2; n++) { const r = (rr * .9 - n * .5); if (r <= 0) continue; g.strokeStyle = rgb(BIANCO.slice(0, 3), 1, S.onde * lim(1 - r / 5) * .8); g.lineWidth = Math.max(1, k * .045); g.beginPath(); g.ellipse(o[0], o[1], r * k, r * k * sp, 0, 0, 7); g.stroke(); } }
+      { const o = P(SX, SY, 0); for (let n = 0; n < 2; n++) { const r = (rr * .9 - n * .6); if (r <= 0) continue; g.beginPath(); g.ellipse(o[0], o[1], r * k, r * k * sp, 0, 0, 7); luce(PAL.onda, S.onde * lim(1 - r / 5.5) * (n ? .45 : .85), w0 * .8); } }
       g.restore();
       g.globalAlpha = S.onde;
       // cavo e geofoni: si accendono quando arriva l'onda rimbalzata
@@ -476,8 +508,8 @@
       for (const x of GEO) {
         const acceso = [1, 2, 3].reduce((m, j) => { const d = Math.hypot(x - SX, 2 * Z[j]); return Math.max(m, rr > d ? lim(1 - (rr - d) / .9) : 0); }, 0);
         const b = P(x, SY, 0), t2 = P(x, SY, .32); g.strokeStyle = '#2A2D3E'; g.lineWidth = Math.max(1.5, k * .05); g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(t2[0], t2[1]); g.stroke();
-        if (acceso > .01) { const gl = g.createRadialGradient(t2[0], t2[1], 0, t2[0], t2[1], k * .55); gl.addColorStop(0, rgb(ORO, 1.1, .9 * acceso)); gl.addColorStop(1, rgb(ORO, 1, 0)); g.fillStyle = gl; g.beginPath(); g.arc(t2[0], t2[1], k * .55, 0, 7); g.fill(); }
-        g.fillStyle = acceso > .3 ? rgb(ORO, 1.1) : rgb(ROSSO, 1); g.beginPath(); g.arc(t2[0], t2[1], Math.max(2.4, k * .09), 0, 7); g.fill();
+        if (acceso > .01) { const gl = g.createRadialGradient(t2[0], t2[1], 0, t2[0], t2[1], k * .6); gl.addColorStop(0, rgb(PAL.eco, 1.1, .9 * acceso)); gl.addColorStop(1, rgb(PAL.eco, 1, 0)); g.fillStyle = gl; g.beginPath(); g.arc(t2[0], t2[1], k * .6, 0, 7); g.fill(); }
+        g.fillStyle = acceso > .3 ? rgb(PAL.eco, 1.15) : rgb(ROSSO, 1); g.beginPath(); g.arc(t2[0], t2[1], Math.max(2.4, k * .09), 0, 7); g.fill();
       }
       // piastra e massa battente: cade, colpisce, a fine giro risale
       cemento(SX - .32, SY - .32, 0, SX + .32, SY + .32, .07);
@@ -592,10 +624,17 @@ if (casa * vista > .3) { g.globalAlpha = casa * casa * vista; ombraPianta(E + .4
         const tel = W < 560, fy = tel ? (fy0 < .5 ? .08 : .95) : fy0; // sul telefono le scritte stanno ai bordi
         if (tel && i === 0 && lato < 0) continue;
         const q = punto(); if (i === 2 && lato < 0) q[2] += quota(2); const p = P(q[0], q[1], q[2]), x = W * fx, y = H * fy, w = g.measureText(testo).width;
-        const tinta = mix([255, 255, 255, 1], [23, 22, 58, 1]); g.globalAlpha = a; g.strokeStyle = rgba([...tinta.slice(0, 3), .6]); g.lineWidth = 1;
-        const xf = lato > 0 ? x - w : x + w; // la linea parte dal bordo interno della scritta
-        g.beginPath(); g.moveTo(lato > 0 ? x : x, y + 9); g.lineTo(xf, y + 9); g.lineTo(p[0], p[1]); g.stroke();
-        g.fillStyle = rgba(tinta); g.beginPath(); g.arc(p[0], p[1], 3.5, 0, 7); g.fill();
+        // scritta su una pastiglia (leggibile anche sopra il modello)
+        const tinta = mix([255, 255, 255, 1], [23, 22, 58, 1]), fondo = mix([23, 22, 58, .62], [255, 250, 244, .84]);
+        const px = cor * .62, py = cor * .42, bx0 = lato > 0 ? x - w - px : x - px, bx1 = bx0 + w + 2 * px, by0 = y - cor * .82 - py, by1 = y + cor * .22 + py, my = (by0 + by1) / 2;
+        const ex = (bx0 + bx1) / 2, ey = p[1] > my ? by1 : by0; // la linea parte dal centro del lato sotto o sopra, verso il punto
+        g.globalAlpha = a; g.strokeStyle = rgba([...tinta.slice(0, 3), .7]); g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(ex, ey); g.lineTo(p[0], p[1]); g.stroke();
+        g.fillStyle = rgba(fondo); g.beginPath(); g.roundRect(bx0, by0, bx1 - bx0, by1 - by0, (by1 - by0) / 2); g.fill();
+        g.strokeStyle = rgba([...tinta.slice(0, 3), .18]); g.lineWidth = 1; g.stroke();
+        // punto: anello chiaro e centro pieno, si vede su ogni materiale
+        g.fillStyle = rgba(fondo); g.beginPath(); g.arc(p[0], p[1], 5.5, 0, 7); g.fill();
+        g.fillStyle = rgba(tinta); g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill();
         g.textAlign = lato > 0 ? 'right' : 'left'; g.fillStyle = rgba(tinta); g.fillText(testo, x, y); g.globalAlpha = 1;
       }
     });
@@ -654,20 +693,20 @@ if (casa * vista > .3) { g.globalAlpha = casa * casa * vista; ombraPianta(E + .4
   voci.forEach((v, i) => {
     v.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(attesa); attesa = setTimeout(() => scegli(i), 50); } });
     v.addEventListener('pointerleave', () => clearTimeout(attesa));
-    v.addEventListener('focus', () => scegli(i)); v.addEventListener('click', () => scegli(i));
+    v.addEventListener('focus', () => scegli(i)); v.addEventListener('click', () => { if (i !== scena) tic(); scegli(i); });
   });
   addEventListener('scroll', () => {
-    if (!largo.matches || !visibile) return;
+    if (!visibile) return;                            // su PC e su telefono: scorrendo la sezione si passa da un servizio all'altro
     const corsa = sez.offsetHeight - innerHeight; if (corsa < 40) return;
     const i = Math.min(3, Math.floor(lim((scrollY - sez.offsetTop) / corsa) * 4));
-    if (i !== daScroll) { if (daScroll !== -1 || i) scegli(i); daScroll = i; }
+    if (i !== daScroll) { if (daScroll !== -1 || i) { if (i !== scena) tic(); scegli(i); } daScroll = i; }
   }, { passive: true });
   /* telefono: le scene scorrono da sole finché non si tocca una voce, e il modello gira scorrendo la pagina */
   let tocco = false, giro2 = 0;
   const TEMPI = [3800, 5600, 4400, 6000];            // quanto resta ogni scena: appena finisce l'animazione si passa alla dopo
   const ferma = () => { tocco = true; clearTimeout(giro2); sez.classList.add('scelto'); };
   prossimo = () => {                                  // giro automatico, finché la persona non sceglie lei
-    clearTimeout(giro2); if (tocco || fermo) return;
+    clearTimeout(giro2); if (tocco || fermo || !largo.matches) return;
     sez.style.setProperty('--passo', TEMPI[scena] + 'ms');
     giro2 = setTimeout(() => { if (visibile && !document.hidden && !tocco) scegli((scena + 1) % 4); else prossimo(); }, TEMPI[scena]);
   };
@@ -679,12 +718,12 @@ if (casa * vista > .3) { g.globalAlpha = casa * casa * vista; ombraPianta(E + .4
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !tocco) { // ricomincia la scena quando torna sullo schermo
       const v = voci[scena]; v.setAttribute('aria-pressed', 'false'); void v.offsetWidth; v.setAttribute('aria-pressed', 'true'); prossimo(); } }, { threshold: .35 }).observe(cv);
   }
-  if (!largo.matches && !fermo) {
-    addEventListener('scroll', () => {
-      if (!visibile || largo.matches) return;
-      const r = cv.getBoundingClientRect(); mx = lim(((r.top + r.height / 2) / innerHeight - .5) * 2.4, -1, 1); my = -mx * .35;
-    }, { passive: true });
-  }
+  /* telefono: niente giro a tempo, comandano scroll e tocco; il modellino gira appena mentre si scorre */
+  if (!largo.matches) sez.classList.add('scelto');
+  if (!fermo) addEventListener('scroll', () => {
+    if (largo.matches || !visibile) return;
+    const r = sez.getBoundingClientRect(), p = lim(-r.top / Math.max(1, r.height - innerHeight)); mx = (p - .5) * 1.6; my = -mx * .3;
+  }, { passive: true });
   sez.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
   new ResizeObserver(misura).observe(cv);
   new IntersectionObserver(([e]) => { const era = visibile; visibile = e.isIntersecting; if (visibile && !era) t0 = performance.now(); parti(); }, { threshold: .05 }).observe(cv);
