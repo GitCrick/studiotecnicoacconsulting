@@ -129,7 +129,7 @@ small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
 .voce { position: relative; display: flex; flex-direction: column; justify-content: flex-start; width: 100%; padding: clamp(20px, 3.2vh, 38px) 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; color: #74768F; transition: color .35s; }
 .voce span { font-size: clamp(28px, 2.9vw, 56px); font-weight: 500; line-height: 1.1; letter-spacing: -.026em; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
 /* voce attiva: nome grande e scuro, riquadro più alto; le altre restano piccole e chiare */
-.voce { color: #9A9CB2; transition: color .4s, padding .55s cubic-bezier(.22, 1, .36, 1); }
+.voce { color: #6E7189; transition: color .4s, padding .55s cubic-bezier(.22, 1, .36, 1); }
 .voce span { transform: scale(.74); transform-origin: 0 50%; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
 .voce[aria-pressed="true"] { padding-top: clamp(28px, 4.6vh, 54px); padding-bottom: clamp(28px, 4.6vh, 54px); }
 .voce[aria-pressed="true"] span { transform: none; }
@@ -165,12 +165,12 @@ small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
 
 /* ---------- Lavori: due archi di foto, uno sopra l'altro (centro dei cerchi sotto lo schermo) ---------- */
 .lavori { height: 175vh; height: 175svh; background: var(--fog); }
-.lavori-fermo { --cw: clamp(170px, min(16vw, 23vh), 310px); --ch: calc(var(--cw) * 1.25); --cy: calc(clamp(180px, 22.2vh, 240px) + var(--ch) * .5); --cy2: calc(var(--cy) + var(--ch) + clamp(52px, 7.5vh, 96px)); position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.lavori-testa { position: absolute; inset: 0; padding-top: clamp(64px, 8vh, 96px); z-index: 0; text-align: center; pointer-events: none; }
+.lavori-fermo { --cw: clamp(150px, min(16vw, 21vh), 310px); --ch: calc(var(--cw) * 1.25); --cy: calc(clamp(188px, 24vh, 256px) + var(--ch) * .5); --cy2: calc(var(--cy) + var(--ch) + clamp(40px, 6vh, 80px)); position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.lavori-testa { position: absolute; inset: 0; padding-top: calc(76px + clamp(16px, 2.5vh, 32px)); z-index: 0; text-align: center; pointer-events: none; }
 /* titolo gigante DIETRO i ventagli: "I miei" pieno in alto, "lavori" enorme e trasparente al centro, le foto ci girano davanti */
 .lt { display: flex; flex-direction: column; align-items: center; height: 100%; margin: 0; font-size: 1px; letter-spacing: 0; line-height: 1; }
 .lt > span { display: block; overflow: hidden; }
-.lt-1 { font: 500 clamp(64px, 8vw, 156px)/1 var(--sans); letter-spacing: -.045em; color: var(--navy); padding-bottom: .06em; }
+.lt-1 { font: 500 clamp(64px, min(8vw, 12vh), 156px)/1 var(--sans); letter-spacing: -.045em; color: var(--navy); padding-bottom: .06em; }
 /* "lavori" a metà fra le due file: il centro della parola cade nello spazio fra i due ventagli */
 .lt-2 { position: absolute; left: 50%; top: calc((var(--cy) + var(--cy2)) / 2); padding: 0 .12em .1em; font: italic 400 clamp(190px, 25vw, 480px)/.8 'Instrument Serif', Georgia, serif; letter-spacing: -.02em; color: rgba(41, 38, 95, .22); white-space: nowrap; transform: translate(-50%, -42%); }
 /* velo: la stessa parola "lavori", bianca e trasparente, passa SOPRA le foto, così si legge tutta */
@@ -585,7 +585,7 @@ html.cursore-on .album button { cursor: pointer !important; }
   /* telefono: la sezione non si blocca, il ventaglio si gira col dito; le foto vicine spuntano dai bordi */
   .lavori { height: auto; }
   .lavori-fermo { --cw: min(46vw, 30svh, 230px); --cy: 50%; position: relative; height: clamp(560px, 84svh, 760px); touch-action: pan-y; }
-  .lavori-testa { padding-top: 76px; }
+  .lavori-testa { padding-top: 84px; }
   .lt-1 { font-size: clamp(48px, 15vw, 72px); }
   .lt-2 { position: relative; left: auto; top: auto; margin-top: -.12em; font-size: clamp(130px, 44vw, 220px); transform: none; }
   .lt-attesa .lt-2 { transform: translateY(80px); }
@@ -617,7 +617,7 @@ html.cursore-on .album button { cursor: pointer !important; }
 /* ===== Apertura: logo che si compone, poi salgono gli strati e scoprono il sito (movimento in script.js) ===== */
 .intro { display: none; --fondo: #DCE2FF; --luce: rgba(255, 255, 255, .85); --c: var(--navy); --nome: var(--navy); --bordo: #111; --grana: .07; } /* azzurro chiaro: il logo risalta */
 html.intro-on { overflow: hidden; }
-html.intro-on .intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: var(--fondo); }
+html.intro-on .intro { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; overflow: hidden; background: var(--fondo); }
 html.intro-on .intro::after { content: ''; position: absolute; inset: 0; opacity: var(--grana); mix-blend-mode: overlay; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 html.intro-on .intro.coperto { background: transparent; } html.intro-on .intro.coperto::after, .intro.coperto .intro-luce, .intro.coperto .intro-logo { visibility: hidden; }
 .intro-luce { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; background: radial-gradient(circle, var(--luce) 0%, transparent 55%); pointer-events: none; }
@@ -695,7 +695,7 @@ html.cursore-on .galleria button { cursor: pointer !important; }
 .cursore.via { opacity: 0; }
 
 /* ---------- Tavole di progetto: tasto sotto il ventaglio e libreria ---------- */
-.apri-tavole { position: absolute; left: 50%; top: calc(var(--cy2) + var(--ch) * .5 + clamp(36px, 6vh, 72px)); z-index: 4; display: inline-flex; align-items: center; gap: 14px; height: 64px; padding: 0 28px 0 8px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 99px; background: rgba(255, 255, 255, .55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(185, 198, 222, .35), 0 10px 30px rgba(23, 22, 58, .12); color: var(--ink); font: 500 16px/1 var(--sans); white-space: nowrap; cursor: pointer; transform: translateX(-50%); transition: transform .2s ease-out, background-color .25s, opacity .3s; }
+.apri-tavole { position: absolute; left: 50%; top: calc(var(--cy2) + var(--ch) * .5 + clamp(28px, 4.5vh, 64px)); z-index: 4; display: inline-flex; align-items: center; gap: 14px; height: 64px; padding: 0 28px 0 8px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 99px; background: rgba(255, 255, 255, .55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(185, 198, 222, .35), 0 10px 30px rgba(23, 22, 58, .12); color: var(--ink); font: 500 16px/1 var(--sans); white-space: nowrap; cursor: pointer; transform: translateX(-50%); transition: transform .2s ease-out, background-color .25s, opacity .3s; }
 .apri-tavole:hover { background: rgba(255, 255, 255, .85); }
 .apri-tavole:active { transform: translateX(-50%) scale(.97); }
 .apri-tavole:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
@@ -822,4 +822,11 @@ html.cursore-on .libreria .v-scena.tira, html.cursore-on .libreria .v-scena.tira
 @media (max-width: 900px) {
   .foot a:not(.firma a) { display: inline-flex; align-items: center; min-height: 44px; }
   .map-note a { display: inline-block; padding: 12px 4px; margin: -12px -4px; }
+}
+
+/* piè di pagina: 3 colonne allineate ai 3 tasti dei contatti sopra; la riga di Crick sotto, a tutta larghezza */
+@media (min-width: 901px) {
+  .foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0; }
+  .foot > span { padding-right: 24px; }
+  .foot .firma { grid-column: 1 / -1; }
 }
