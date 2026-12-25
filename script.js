@@ -3,7 +3,10 @@
 /* Ricarica della pagina (F5): si riparte sempre dall'inizio, con l'apertura e la prima schermata.
    Il browser da solo tornerebbe all'ultima sezione vista (o a quella scritta dopo il # nell'indirizzo).
    Un link aperto da fuori con #dove, invece, porta ancora alla sezione giusta. */
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+/* 'manual' lo mette già lo script in cima a index.html. Uscendo dalla pagina torna 'auto': così, se si rientra col tasto
+   indietro (es. dopo la pagina privacy), il browser riporta al punto lasciato. */
+if ('scrollRestoration' in history) addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
+addEventListener('pageshow', (e) => { if (e.persisted && 'scrollRestoration' in history) history.scrollRestoration = 'manual'; });
 (() => {
   const nav = performance.getEntriesByType('navigation')[0];
   if (!nav || nav.type !== 'reload') return;
@@ -1212,8 +1215,38 @@ const TAVOLE = {
   "privato": { titolo: "Edificio privato", anno: "2022", tavole: [["Carpenterie, sezioni e piante", 2400, 1697], ["Sezione e prospetto", 2400, 1697]] },
 };
 
-(function tavole() {
-  const box = document.getElementById('libreria'), apri = document.getElementById('apri-tavole');
+/* Curriculum: le 15 pagine del PDF ripulito, come immagini (img/curriculum/<n>.webp e <n>-mini.webp) */
+const CV = (() => {
+  const g = (titolo, anno, da, a) => ({ titolo, anno, tavole: Array.from({ length: a - da + 1 }, (_, i) => ['Pagina ' + (da + i), 1654, 2339, da + i]) });
+  return {
+    tutto: g('Curriculum completo', 'Dall\'inizio alla fine', 1, 15),
+    studi: g('Studi e abilitazioni', 'Dal 1997 al 2019', 1, 2),
+    recenti: g('Incarichi recenti', 'Dal 2010 al 2022', 2, 4),
+    bonifiche: g('Discariche e bonifiche', 'Piani di caratterizzazione', 4, 7),
+    lavori: g('Altri lavori', 'Dal 2002 al 2009', 7, 13),
+    corsi: g('Corsi e competenze', 'Dal 1998 al 2012', 13, 15),
+  };
+})();
+
+/* La stessa finestra serve per le tavole e per il curriculum: qui si copia e si cambiano i testi */
+(function finestraCv() {
+  const base = document.getElementById('libreria');
+  if (!base) return;
+  const b = base.cloneNode(true);
+  b.id = 'libreria-cv'; b.classList.add('lib-cv');
+  b.setAttribute('aria-labelledby', 'cv-titolo');
+  const t = b.querySelector('#l-titolo');
+  t.id = 'cv-titolo'; t.textContent = 'Curriculum';
+  b.querySelector('.l-indice').setAttribute('aria-label', 'Parti del curriculum');
+  b.querySelector('.l-chiudi').setAttribute('aria-label', 'Chiudi il curriculum');
+  b.querySelector('.l-chiudi').insertAdjacentHTML('beforebegin', '<a class="l-scarica" href="curriculum-antonio-casaretti.pdf" download>Scarica PDF</a>');
+  b.querySelector('.v-indietro span').textContent = 'Tutte le pagine';
+  b.querySelector('.v-prev').setAttribute('aria-label', 'Pagina precedente');
+  b.querySelector('.v-next').setAttribute('aria-label', 'Pagina successiva');
+  base.after(b);
+})();
+
+function libreria({ box, apri, TAVOLE, file, uno, tanti }) {
   if (!box || !apri || !box.showModal) return;
   const indice = box.querySelector('.l-indice'), elenco = box.querySelector('.l-elenco'), griglia = box.querySelector('.l-griglia');
   const nome = box.querySelector('.l-nome'), info = box.querySelector('.l-info');
@@ -1222,7 +1255,7 @@ const TAVOLE = {
   const prev = box.querySelector('.v-prev'), next = box.querySelector('.v-next');
   const chiavi = Object.keys(TAVOLE), tocco = !matchMedia('(hover: hover)').matches;
   let lavoro = chiavi[0], n = 0;
-  const conta = (t) => t.length + (t.length === 1 ? ' tavola' : ' tavole');
+  const conta = (t) => t.length + (t.length === 1 ? ' ' + uno : ' ' + tanti);
 
   indice.innerHTML = chiavi.map((k) => '<button type="button" class="l-voce" data-k="' + k + '"><b>' + TAVOLE[k].titolo + '</b><small>' + TAVOLE[k].anno + ', ' + conta(TAVOLE[k].tavole) + '</small></button>').join('');
   const voci = [...indice.children];
@@ -1233,7 +1266,7 @@ const TAVOLE = {
     voci.forEach((v) => v.setAttribute('aria-current', v.dataset.k === k));
     nome.textContent = g.titolo;
     info.textContent = g.anno + ', ' + conta(g.tavole);
-    griglia.innerHTML = g.tavole.map(([t], i) => '<button type="button" class="l-tavola" data-i="' + i + '" style="--i:' + i + '"><span class="l-carta"><img src="' + TAVOLE_DIR + k + '-' + (i + 1) + '-mini.webp" alt="" loading="lazy" decoding="async"></span><span>' + t + '</span></button>').join('');
+    griglia.innerHTML = g.tavole.map(([t], i) => '<button type="button" class="l-tavola" data-i="' + i + '" style="--i:' + i + '"><span class="l-carta"><img src="' + file(k, i, true) + '" alt="" loading="lazy" decoding="async"></span><span>' + t + '</span></button>').join('');
     elenco.scrollTop = 0;
     if (anima && !reduce) { elenco.classList.remove('cambia'); void elenco.offsetWidth; elenco.classList.add('cambia'); }
     const v = indice.querySelector('[aria-current="true"]');
@@ -1272,7 +1305,7 @@ const TAVOLE = {
     n = Math.max(0, Math.min(g.tavole.length - 1, i));
     const [t, w, h] = g.tavole[n];
     W = w; H = h;
-    img.src = TAVOLE_DIR + lavoro + '-' + (n + 1) + '.webp';
+    img.src = file(lavoro, n, false);
     img.alt = g.titolo + ': ' + t;
     img.width = w; img.height = h;
     vNome.textContent = g.titolo;
@@ -1281,16 +1314,18 @@ const TAVOLE = {
     const prima = vista.hidden;
     vista.hidden = false;
     adatta(); k = k0; x = 0; y = 0; posa();
-    if (prima) box.querySelector('.v-indietro').focus();
+    if (prima) { history.pushState({ lib: box.id, vista: true }, ''); box.querySelector('.v-indietro').focus(); }
     tic();
   }
-  const chiudiVista = () => { if (vista.hidden) return false; vista.hidden = true; const t = griglia.children[n]; if (t) t.focus(); return true; };
-  box.querySelector('.v-indietro').addEventListener('click', chiudiVista);
+  const chiudiVista = () => { if (vista.hidden) return; vista.hidden = true; const t = griglia.children[n]; if (t) t.focus(); };
+  // dalla pagina grande si torna all'elenco passando dalla cronologia, come fa il tasto indietro del telefono
+  const indietroVista = () => { if (qui() && history.state.vista) history.back(); else chiudiVista(); };
+  box.querySelector('.v-indietro').addEventListener('click', indietroVista);
   prev.addEventListener('click', () => mostra(n - 1));
   next.addEventListener('click', () => mostra(n + 1));
   box.querySelector('.v-piu').addEventListener('click', () => zoom(1.6, 0, 0, true));
   box.querySelector('.v-meno').addEventListener('click', () => zoom(1 / 1.6, 0, 0, true));
-  aiuto.textContent = tocco ? 'Due dita per ingrandire, tocca due volte per tornare' : 'Rotella per ingrandire, trascina per spostare';
+  aiuto.textContent = tocco ? 'Due dita o doppio tocco per ingrandire' : 'Rotella per ingrandire, trascina per spostare';
 
   scena.addEventListener('wheel', (e) => { e.preventDefault(); const [cx, cy] = centro(e); zoom(Math.exp(-e.deltaY * .0018), cx, cy); }, { passive: false });
   scena.addEventListener('dblclick', (e) => { const [cx, cy] = centro(e); if (k > k0 * 1.02) { k = k0; x = 0; y = 0; posa(true); } else zoom(2.5, cx, cy, true); });
@@ -1340,20 +1375,34 @@ const TAVOLE = {
   scena.addEventListener('pointercancel', lascia);
   addEventListener('resize', () => { if (box.open && !vista.hidden) { const f = k / k0; adatta(); k = k0 * f; posa(); } });
 
-  /* --- apri e chiudi --- */
+  /* --- apri e chiudi ---
+     Aprendo si aggiunge un passo alla cronologia: il tasto indietro del telefono chiude la finestra invece di uscire dal sito.
+     Chiudendo, la pagina resta esattamente dov'era. */
+  const qui = () => !!history.state && history.state.lib === box.id;
+  let fermo = 0;
   scegli(lavoro);
-  const tot = chiavi.reduce((t, c) => t + TAVOLE[c].tavole.length, 0);
-  apri.querySelector('.at-conta').textContent = 'Archivio, ' + tot + ' tavole';
-  apri.addEventListener('click', () => {
+  if (qui()) history.replaceState(null, '');   // pagina ricaricata con la finestra aperta
+  apri.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // il link del curriculum si può sempre aprire in un'altra scheda
+    e.preventDefault();
     apri.classList.remove('preso'); void apri.offsetWidth; apri.classList.add('preso');
     vista.hidden = true;
+    fermo = scrollY;
     if (lenis) lenis.stop();
+    history.pushState({ lib: box.id }, '');
     box.showModal(); tic();
   });
   const chiudi = () => { box.close(); };
   box.querySelector('.l-chiudi').addEventListener('click', chiudi);
-  box.addEventListener('close', () => { if (lenis) lenis.start(); apri.focus(); });
-  box.addEventListener('cancel', (e) => { if (chiudiVista()) e.preventDefault(); });   // Esc: dalla tavola grande torna all'elenco
+  box.addEventListener('close', () => {
+    if (qui()) history.go(history.state.vista ? -2 : -1);   // chiusa con la X: toglie i passi aggiunti
+    vista.hidden = true;
+    apri.focus({ preventScroll: true });
+    if (lenis) lenis.start();
+    if (Math.abs(scrollY - fermo) > 1) { if (lenis) lenis.scrollTo(fermo, { immediate: true, force: true }); else scrollTo(0, fermo); }
+  });
+  addEventListener('popstate', () => { if (!box.open) return; if (qui()) chiudiVista(); else chiudi(); });
+  box.addEventListener('cancel', (e) => { if (!vista.hidden) { e.preventDefault(); indietroVista(); } });   // Esc: dalla pagina grande torna all'elenco
   box.addEventListener('click', (e) => { if (e.target === box) chiudi(); });           // clic fuori dal pannello
   box.addEventListener('keydown', (e) => {
     if (vista.hidden) return;
@@ -1362,4 +1411,14 @@ const TAVOLE = {
     if (e.key === '+' || e.key === '=') zoom(1.6, 0, 0, true);
     if (e.key === '-') zoom(1 / 1.6, 0, 0, true);
   });
+}
+
+(() => {
+  const el = (id) => document.getElementById(id), tv = el('apri-tavole'), cv = el('apri-cv');
+  if (tv && el('libreria') && el('libreria').showModal) {
+    libreria({ box: el('libreria'), apri: tv, TAVOLE, file: (k, i, mini) => TAVOLE_DIR + k + '-' + (i + 1) + (mini ? '-mini' : '') + '.webp', uno: 'tavola', tanti: 'tavole' });
+    tv.querySelector('.at-conta').textContent = 'Archivio, ' + Object.values(TAVOLE).reduce((t, g) => t + g.tavole.length, 0) + ' tavole';
+  }
+  if (cv && el('libreria-cv') && el('libreria-cv').showModal)
+    libreria({ box: el('libreria-cv'), apri: cv, TAVOLE: CV, file: (k, i, mini) => 'img/curriculum/' + CV[k].tavole[i][3] + (mini ? '-mini' : '') + '.webp', uno: 'pagina', tanti: 'pagine' });
 })();

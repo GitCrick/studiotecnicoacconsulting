@@ -20,14 +20,14 @@
   <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#EEF1F6">
-  <script>/* apertura: solo alla prima visita della scheda; in anteprima (localhost) sempre */try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,l=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);if(!r&&(l||!sessionStorage.getItem('ac-intro'))){document.documentElement.classList.add('intro-on');sessionStorage.setItem('ac-intro','1')}}catch(e){}</script>
+  <script>/* apertura: solo alla prima visita della scheda; in anteprima (localhost) sempre. Tornando qui col tasto indietro: niente apertura e si riparte dal punto lasciato */try{var n=performance.getEntriesByType('navigation')[0],b=!!n&&n.type==='back_forward';history.scrollRestoration=b?'auto':'manual';var r=matchMedia('(prefers-reduced-motion: reduce)').matches,l=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);if(!r&&!b&&(l||!sessionStorage.getItem('ac-intro'))){document.documentElement.classList.add('intro-on');sessionStorage.setItem('ac-intro','1')}}catch(e){}</script>
   <link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts.css?v=5">
   <link rel="stylesheet" href="vendor/lenis.css">
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=142">
+  <link rel="stylesheet" href="style.css?v=146">
 </head>
 <body>
 
@@ -135,17 +135,19 @@
     <div class="studio-testo">
       <h2>Ing. Antonio Casaretti</h2>
       <p>Prima geologo, poi ingegnere: <em>dal terreno alla struttura.</em></p>
-      <!-- percorso preso dal curriculum (aggiornato al 28.02.2022): da far confermare a papà -->
       <div class="tappe-box">
       <span class="tappe-velo" aria-hidden="true"></span>
       <ol class="tappe">
-        <li><span class="tappa-anno">1997</span><span>Laurea in Scienze geologiche, Università Federico II di Napoli</span></li>
-        <li><span class="tappa-anno">1998</span><span>Iscritto all'Ordine dei Geologi della Campania, n. 1847</span></li>
-        <li><span class="tappa-anno">2014</span><span>Laurea in Ingegneria civile e ambientale</span></li>
-        <li><span class="tappa-anno">2019</span><span>Iscritto all'Ordine degli Ingegneri di Benevento, sez. A n. 2072</span></li>
-        <li><span class="tappa-anno">2022</span><span>Membro della commissione sismica del Comune di Benevento</span></li>
+        <li><span>Laurea in Scienze geologiche, Università Federico II di Napoli</span></li>
+        <li><span>Iscritto all'Ordine dei Geologi della Campania, n. 1847</span></li>
+        <li><span>Laurea in Ingegneria civile e ambientale</span></li>
+        <li><span>Master in Bonifica dei siti contaminati</span></li>
+        <li><span>Iscritto all'Ordine degli Ingegneri di Benevento, sez. A n. 2072</span></li>
+        <li><span>Certificatore energetico della Regione Campania</span></li>
+        <li><span>Membro della commissione sismica del Comune di Benevento</span></li>
       </ol>
       </div>
+      <a class="apri-tavole apri-cv" id="apri-cv" href="curriculum-antonio-casaretti.pdf" target="_blank" rel="noopener" aria-haspopup="dialog"><span class="at-icona" aria-hidden="true"><i class="at-f at-f1"></i><i class="at-f at-f2"></i><i class="at-f at-f3"></i></span><span class="at-testo"><small>PDF, 15 pagine</small><b>Curriculum completo</b></span></a>
     </div>
     <div class="tessera-scena"><div class="tessera">
       <img src="img/antonello-studio.webp" width="832" height="1040" alt="Ing. Antonio Casaretti, all'aperto, in giacca grigia" loading="lazy" decoding="async">
@@ -294,7 +296,7 @@
 
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/leaflet.js"></script>
-<script src="script.js?v=105"></script>
+<script src="script.js?v=106"></script>
 <script src="servizi.js?v=43"></script>
 </body>
 </html>
